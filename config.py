@@ -49,6 +49,7 @@ site_configuration = {
         'name': 'local-compilation',
         'modules': [
             'env/testing/2025a', 
+            'devel/ReFrame',
             'toolchain/foss/2025a'
         ],
     },
@@ -56,6 +57,7 @@ site_configuration = {
         'name': 'EasyBuild-compilation',
         'modules': [
             'env/testing/2025a', 
+            'devel/ReFrame',
             'toolchain/foss/2025a',
             'tools/EasyBuild'
         ],
