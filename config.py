@@ -14,7 +14,7 @@ site_configuration = {
             'scheduler': 'slurm',
             'launcher': 'srun',
             'access': ['--partition=batch', '--qos=normal', '--time=0-00:10:00'],
-            'environs': ['existing-module'], #TODO add other environments into here
+            'environs': ['existing-module', 'local-compilation'], #TODO add other environments into here
             #TODO check this param 'max_jobs'
             'sched_options': {
                 'use_nodes_option': True
@@ -34,7 +34,7 @@ site_configuration = {
             'scheduler': 'slurm',
             'launcher': 'srun',
             'access': ['--partition=batch', '--qos=normal', '-C skylake', '--time=0-00:10:00'],
-            'environs': ['existing-module'], #TODO add other environments into here
+            'environs': ['existing-module', 'local-compilation'], #TODO add other environments into here
             #TODO check this 'max_jobs'
             'sched_options': {
                 'use_nodes_option': True
@@ -52,6 +52,8 @@ site_configuration = {
             'devel/ReFrame',
             'toolchain/foss/2025a'
         ],
+        'cc':'mpicc',
+        'cxx':'mpicxx',
     },
     {
         'name': 'EasyBuild-compilation',
