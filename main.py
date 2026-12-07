@@ -16,6 +16,7 @@ class UnameTest(rfm.RunOnlyRegressionTest):
         return sn.assert_found(r'Linux', self.stdout)
 # }}}
 
+#TODO consider moving this to osu_base_test
 #OSU Binary Exists {{{
 class binary_exists_test(rfm.RunOnlyRegressionTest):
     '''Test to see if the binary exists'''
@@ -56,17 +57,37 @@ class osu_base_test(rfm.RunOnlyRegressionTest):
     valid_prog_environs = ['*']
     num_tasks = 2
     num_tasks_per_node = 1
-    #osu_binaries = fixture(build_osu_benchmarks, scope='environment')
-    osu_binaries = variable(str, value=os.getenv('OSU_BINARIES', '/default/path/to/osu'))
+
+    #TODO  
+    #osu_binaries_dir = variable(
+    #    str, value=os.getenv('OSU_BINARIES', '/default/path/to/osu')
+    #)
     kind = variable(str)
-    benchmark = variable(str)
+    benchmark = parameter(['osu_latency', 'osu_bw'])
     metric = variable(typ.Str[r'latency|bandwidth'])
+
+    @run_after('setup')
+    def set_exec(self):
+        self.executable = self.benchmark
+        self.executable_opts = ['--version']
+
+    @sanity_function
+    def validate_test(self):
+        pattern = ''
+        if self.metric == 'latency':
+            pattern = '# OSU MPI Latency Test'
+        else:
+            pattern = '# OSU MPI Bandwidth Test'
+        return sn.assert_found(pattern , self.stdout)
 
     @run_before('run')
     def prepare_run(self):
         self.executable = 'mpirun'
-        self.executable_opts = ['-np', '2', self.benchmark, '-x', '100', '-i', '1000']
-
+        self.executable_opts = [
+            '-np', '2',
+            os.path.join(self.osu_binaries_dir, self.benchmark),
+            '-x', '100', '-i', '1000'
+        ]
 
     def _extract_metric(self, size):
         return sn.extractsingle(rf'^{size}\s+(\S+)', self.stdout, 1, float)
@@ -82,3 +103,17 @@ class osu_base_test(rfm.RunOnlyRegressionTest):
             self.perf_variables = {
                 'bandwidth': make_perf(self._extract_metric(1048576), 'MB/s')
             }
+
+@rfm.simple_test
+class existing_module_test(osu_base_test):
+    '''Run tests using module system'''
+    descr = 'OSU Performance Test using Existing Modules'
+    tags = {'module'}
+    valid_prog_environs = ['*']
+    kind = 'module'
+    osu_binaries_dir = ''; #in PATH anyway
+    
+
+    @run_after('init')
+    def set_metric(self):
+        self.metric = 'latency' if self.benchmark == 'osu_latency' else 'bandwidth'
