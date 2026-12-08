@@ -77,6 +77,20 @@ class osu_base_test(rfm.RunOnlyRegressionTest):
             pattern = '# OSU MPI Bandwidth Test'
         return sn.assert_found(pattern , self.stdout)
 
+    @run_after('setup')
+    def set_exec(self):
+        self.executable = self.benchmark
+        self.executable_opts = ['--version']
+
+    @sanity_function
+    def validate_test(self):
+        pattern = ''
+        if self.metric == 'latency':
+            pattern = '# OSU MPI Latency Test'
+        else:
+            pattern = '# OSU MPI Bandwidth Test'
+        return sn.assert_found(pattern , self.stdout)
+
     @run_before('run')
     def prepare_run(self):
         self.executable = 'mpirun'
