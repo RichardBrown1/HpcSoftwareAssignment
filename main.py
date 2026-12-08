@@ -58,17 +58,14 @@ class osu_base_test(rfm.RunOnlyRegressionTest):
     num_tasks = 2
     num_tasks_per_node = 1
 
-    #TODO  
-    #osu_binaries_dir = variable(
-    #    str, value=os.getenv('OSU_BINARIES', '/default/path/to/osu')
-    #)
-    kind = variable(str)
-    benchmark = parameter(['osu_latency', 'osu_bw'])
-    metric = variable(typ.Str[r'latency|bandwidth'])
+    benchmark_info = parameter([('osu_latency', 'latency'), ('osu_bw', 'bandwidth')])
+
+    @run_after('init')
+    def unpack_benchmark_info(self):
+        self.benchmark, self.metric = self.benchmark_info
 
     @run_after('setup')
     def set_exec(self):
-        self.executable = self.benchmark
         self.executable_opts = ['--version']
 
     @sanity_function
@@ -111,9 +108,5 @@ class existing_module_test(osu_base_test):
     tags = {'module'}
     valid_prog_environs = ['*']
     kind = 'module'
-    osu_binaries_dir = ''; #in PATH anyway
+    osu_binaries_dir = ''; 
     
-
-    @run_after('init')
-    def set_metric(self):
-        self.metric = 'latency' if self.benchmark == 'osu_latency' else 'bandwidth'
