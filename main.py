@@ -4,7 +4,7 @@ import reframe.utility.sanity as sn
 import reframe.utility.typecheck as typ
 
 #TODO remove this
-#Uname Sanity Test {{{
+#region Uname Sanity Test {{{
 @rfm.simple_test
 class UnameTest(rfm.RunOnlyRegressionTest):
     valid_systems = ['*']
@@ -14,10 +14,10 @@ class UnameTest(rfm.RunOnlyRegressionTest):
     @sanity_function
     def validate(self):
         return sn.assert_found(r'Linux', self.stdout)
-# }}}
+#endregion }}}
 
 #TODO consider moving this to osu_base_test
-#OSU Binary Exists {{{
+#region OSU Binary Exists {{{
 class binary_exists_test(rfm.RunOnlyRegressionTest):
     '''Test to see if the binary exists'''
     valid_systems = ['*']
@@ -46,7 +46,7 @@ class osu_bandwidth_binary_exists_test(binary_exists_test):
     benchmark = 'osu_bw'
     pattern = '# OSU MPI Bandwidth Test'
 
-# }}}
+#endregion }}}
 
 
 #TODO actually write the tests this is modified from the reframe website
@@ -101,6 +101,7 @@ class osu_base_test(rfm.RunOnlyRegressionTest):
                 'bandwidth': make_perf(self._extract_metric(1048576), 'MB/s')
             }
 
+#region Existing Module {{{
 @rfm.simple_test
 class existing_module_test(osu_base_test):
     '''Run tests using module system'''
@@ -108,5 +109,48 @@ class existing_module_test(osu_base_test):
     tags = {'module'}
     valid_prog_environs = ['*']
     kind = 'module'
-    osu_binaries_dir = ''; 
-    
+    osu_binaries_dir = ''; #should be in PATH
+#endregion }}}
+
+#region Build From Source {{{    
+class OSUBuildLocal(rfm.CompileOnlyRegressionTest):
+    descr = 'Build OSU Micro-Benchmarks 7.5 from source with foss/2025a'
+    valid_systems = ['aion:batch', 'iris:batch']
+    valid_prog_environs = ['local-compilation']
+    build_system = 'Autotools'
+    sourcesdir = None
+
+    @run_before('compile')
+    def prepare_build(self):
+        self.prebuild_cmds = [
+            'wget https://mvapich.cse.ohio-state.edu/download/mvapich/osu-micro-benchmarks-7.5.tar.gz',
+            'tar xzf osu-micro-benchmarks-7.5.tar.gz',
+            'cd osu-micro-benchmarks-7.5',
+        ]
+        self.build_system.max_concurrency = 8
+        self.bindir = os.path.join(self.stagedir, 'osu-micro-benchmarks-7.5',
+                              'c', 'mpi', 'pt2pt', 'standard')
+
+    @sanity_function
+    def validate_build(self):
+        return sn.all([
+            sn.path_exists(os.path.join(self.bindir, 'osu_latency')),
+            sn.path_exists(os.path.join(self.bindir, 'osu_bw')),
+        ])
+
+@rfm.simple_test
+class from_source_test(osu_base_test):
+    '''Run tests from source'''
+    descr = 'Build OSU Micro-Benchmarks 7.5 from source with foss/2025a'
+    valid_systems = ['aion:batch', 'iris:batch'] #TODO can I move this to base_test? 
+    valid_prog_environs = ['local-compilation']
+    build_system = 'Autotools'
+    sourcesdir = None
+    osu_build_local = fixture(OSUBuildLocal, scope='environment')
+
+    @run_after('setup')
+    def get_osu_binaries_dir(self):
+        self.osu_binaries_dir = self.osu_build_local.bindir
+
+#endregion }}}
+
