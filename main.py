@@ -2,9 +2,9 @@ import os
 import reframe as rfm
 import reframe.utility.sanity as sn
 import reframe.utility.typecheck as typ
+import socket
 
-#TODO remove this
-#region Uname Sanity Test {{{
+#region Environment Sanity Tests {{{
 @rfm.simple_test
 class UnameTest(rfm.RunOnlyRegressionTest):
     valid_systems = ['*']
@@ -16,35 +16,58 @@ class UnameTest(rfm.RunOnlyRegressionTest):
         return sn.assert_found(r'Linux', self.stdout)
 #endregion }}}
 
-#TODO consider moving this to osu_base_test
-#region OSU Binary Exists {{{
-class binary_exists_test(rfm.RunOnlyRegressionTest):
-    '''Test to see if the binary exists'''
-    valid_systems = ['*']
+@rfm.simple_test
+class HostnameTest(rfm.RunOnlyRegressionTest):
+    valid_systems = ['aion']
     valid_prog_environs = ['*']
-    benchmark = variable(str)
-    pattern = variable(str)
-
-    @run_after('setup')
-    def set_exec(self):
-        self.executable = self.benchmark
-        self.executable_opts = ['--version']
+    executable = 'hostname'
 
     @sanity_function
-    def validate_test(self):
-        return sn.assert_found(self.pattern, self.stdout)
+    def validate(self):
+        return sn.assert_found('^aion-[0-9]{4}$', self.stdout)
 
 @rfm.simple_test
-class osu_latency_binary_exists_test(binary_exists_test):
-    descr = 'OSU latency binary exists test'
-    benchmark = 'osu_latency'
-    pattern = '# OSU MPI Latency Test'
+class ModuleSystemExistsTest(rfm.RunOnlyRegressionTest):
+    valid_systems = ['aion']
+    valid_prog_environs = ['*']
+    executable = 'bash'
+    executable_opts = ['-lc', '"module --version"']
 
-@rfm.simple_test
-class osu_bandwidth_binary_exists_test(binary_exists_test):
-    descr = 'OSU bandwidth binary exists test'
-    benchmark = 'osu_bw'
-    pattern = '# OSU MPI Bandwidth Test'
+    @sanity_function
+    def validate(self):
+        return sn.assert_found(r'.*Modules based on Lua.*', self.stderr)  #lmod prints to stderr and not stdout
+
+#endregion }}}
+
+#TODO consider moving this to osu_base_test
+#region OSU Binary Exists {{{
+#class binary_exists_test(rfm.RunOnlyRegressionTest):
+#    '''Test to see if the binary exists'''
+#    valid_systems = ['*']
+#    valid_prog_environs = ['*']
+#    benchmark = variable(str)
+#    pattern = variable(str)
+#
+#    @run_after('setup')
+#    def set_exec(self):
+#        self.executable = self.benchmark
+#        self.executable_opts = ['--version']
+#
+#    @sanity_function
+#    def validate_test(self):
+#        return sn.assert_found(self.pattern, self.stdout)
+#
+#@rfm.simple_test
+#class osu_latency_binary_exists_test(binary_exists_test):
+#    descr = 'OSU latency binary exists test'
+#    benchmark = 'osu_latency'
+#    pattern = '# OSU MPI Latency Test'
+#
+#@rfm.simple_test
+#class osu_bandwidth_binary_exists_test(binary_exists_test):
+#    descr = 'OSU bandwidth binary exists test'
+#    benchmark = 'osu_bw'
+#    pattern = '# OSU MPI Bandwidth Test'
 
 #endregion }}}
 
@@ -57,7 +80,6 @@ class osu_base_test(rfm.RunOnlyRegressionTest):
     valid_prog_environs = ['*']
     num_tasks = 2
     num_tasks_per_node = 1
-
     benchmark_info = parameter([('osu_latency', 'latency'), ('osu_bw', 'bandwidth')])
 
     @run_after('init')
@@ -107,7 +129,7 @@ class existing_module_test(osu_base_test):
     '''Run tests using module system'''
     descr = 'OSU Performance Test using Existing Modules'
     tags = {'module'}
-    valid_prog_environs = ['*']
+    valid_prog_environs = ['existing_module']
     kind = 'module'
     osu_binaries_dir = ''; #should be in PATH
 #endregion }}}
@@ -119,10 +141,20 @@ class OSUBuildLocal(rfm.CompileOnlyRegressionTest):
     valid_prog_environs = ['local-compilation']
     build_system = 'Autotools'
     sourcesdir = None
+    build_locally = False
+    modules = ['toolchain/foss/2025a', 'env/testing/2025a', 'mpi/OpenMPI',  'toolchain/foss/2025a', 'devel/ReFrame']
 
-    @run_before('compile')
-    def prepare_build(self):
+    @run_before('compile')             
+    def prepare_build(self):           
+        print(socket.gethostname())    
         self.prebuild_cmds = [
+            'set +e',
+            'source /etc/profile',
+            'set -e'
+            'module add env/testing/2025a',
+            'module add toolchain/foss/2025a',
+            'module add devel/ReFrame',
+            'module add mpi/OpenMPI',
             'wget https://mvapich.cse.ohio-state.edu/download/mvapich/osu-micro-benchmarks-7.5.tar.gz',
             'tar xzf osu-micro-benchmarks-7.5.tar.gz',
             'cd osu-micro-benchmarks-7.5',
@@ -142,7 +174,6 @@ class OSUBuildLocal(rfm.CompileOnlyRegressionTest):
 class from_source_test(osu_base_test):
     '''Run tests from source'''
     descr = 'Build OSU Micro-Benchmarks 7.5 from source with foss/2025a'
-    valid_systems = ['aion:batch', 'iris:batch'] #TODO can I move this to base_test? 
     valid_prog_environs = ['local-compilation']
     build_system = 'Autotools'
     sourcesdir = None
