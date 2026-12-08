@@ -148,9 +148,6 @@ class OSUBuildLocal(rfm.CompileOnlyRegressionTest):
     def prepare_build(self):           
         print(socket.gethostname())    
         self.prebuild_cmds = [
-            'set +e',
-            'source /etc/profile',
-            'set -e'
             'module add env/testing/2025a',
             'module add toolchain/foss/2025a',
             'module add devel/ReFrame',
