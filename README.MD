@@ -36,6 +36,8 @@ TODO integrate the local compilation and easybuild into this
 reframe -C config.py -c main.py -r
 ```
 
+TODO - figure out if I can integrate compile from source to the main script
+
 ## 3. Get a compute node
 ReFrame must be run on a compute node: `config.py` detects the system from compute-node hostnames (`aion-XXXX`, `iris-XXX`).
 ```bash
