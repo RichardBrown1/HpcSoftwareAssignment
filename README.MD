@@ -23,6 +23,21 @@ git clone git@github.com:RichardBrown1/HpcSoftwareAssignment.git
 cd HpcSoftwareAssignment
 ```
 
+## 3. Install Reframe
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+``` 
+
+## 4. Run the tests
+TODO integrate the local compilation and easybuild into this
+```bash
+reframe -C config.py -c main.py -r
+```
+
+TODO - figure out if I can integrate compile from source to the main script
+
 ## 3. Get a compute node
 ReFrame must be run on a compute node: `config.py` detects the system from compute-node hostnames (`aion-XXXX`, `iris-XXX`).
 ```bash
@@ -65,6 +80,7 @@ Also don't review PRs just merge them into master when done immediately, we can 
 
 ### Development
 `source env.sh` will use the existing modules so you can debug and run the program locally.
+`source ~/reframe-venv/bin/activate` - to use reframe on access node
 
 (Optional) Using vim editor marker to collapse regions marked by {{{ }}}
 Makes it easy to read if you edit on HPC instead of on your own IDE
