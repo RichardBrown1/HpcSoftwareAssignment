@@ -12,7 +12,7 @@ def createPartition(name, descr, access):
                 '--time=0-00:10:00',
                 '--ntasks 2',
                 *access ],
-            'environs': ['existing-module', 'local-compilation'], #TODO add other environments into here
+            'environs': ['existing-module'], #TODO add other environments into here
         }
 
 site_configuration = {
