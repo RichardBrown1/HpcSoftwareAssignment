@@ -23,6 +23,19 @@ git clone git@github.com:RichardBrown1/HpcSoftwareAssignment.git
 cd HpcSoftwareAssignment
 ```
 
+## 3. Install Reframe
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+``` 
+
+## 4. Run the tests
+TODO integrate the local compilation and easybuild into this
+```bash
+reframe -C config.py -c main.py -r
+```
+
 ## 3. Get a compute node
 ReFrame must be run on a compute node: `config.py` detects the system from compute-node hostnames (`aion-XXXX`, `iris-XXX`).
 ```bash
