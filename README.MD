@@ -65,6 +65,7 @@ Also don't review PRs just merge them into master when done immediately, we can 
 
 ### Development
 `source env.sh` will use the existing modules so you can debug and run the program locally.
+`source ~/reframe-venv/bin/activate` - to use reframe on access node
 
 (Optional) Using vim editor marker to collapse regions marked by {{{ }}}
 Makes it easy to read if you edit on HPC instead of on your own IDE
