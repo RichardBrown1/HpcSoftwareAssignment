@@ -34,41 +34,6 @@ class ModuleSystemExistsTest(rfm.RunOnlyRegressionTest):
         return sn.assert_found(r'.*Modules based on Lua.*', self.stderr)  #lmod prints to stderr and not stdout
 # }}}
 
-
-
-#TODO consider moving this to osu_base_test
-#OSU Binary Exists {{{
-# class binary_exists_test(rfm.RunOnlyRegressionTest):
-#     '''Test to see if the binary exists'''
-#     valid_systems = ['*']
-#     valid_prog_environs = ['*']
-#     benchmark = variable(str)
-#     pattern = variable(str)
-# 
-#     @run_after('setup')
-#     def set_exec(self):
-#         self.executable = self.benchmark
-#         self.executable_opts = ['--version']
-# 
-#     @sanity_function
-#     def validate_test(self):
-#         return sn.assert_found(self.pattern, self.stdout)
-# 
-# @rfm.simple_test
-# class osu_latency_binary_exists_test(binary_exists_test):
-#     descr = 'OSU latency binary exists test'
-#     benchmark = 'osu_latency'
-#     pattern = '# OSU MPI Latency Test'
-# 
-# @rfm.simple_test
-# class osu_bandwidth_binary_exists_test(binary_exists_test):
-#     descr = 'OSU bandwidth binary exists test'
-#     benchmark = 'osu_bw'
-#     pattern = '# OSU MPI Bandwidth Test'
-# 
-# }}}
-
-
 #TODO actually write the tests this is modified from the reframe website
 class osu_base_test(rfm.RunOnlyRegressionTest):
     '''Base class of OSU benchmarks runtime tests'''
@@ -82,11 +47,6 @@ class osu_base_test(rfm.RunOnlyRegressionTest):
     def unpack_benchmark_info(self):
         self.benchmark, self.metric = self.benchmark_info
 
-    @run_before('run')
-    def set_exec(self):
-        self.executable = self.benchmark
-        self.executable_opts = ['--version']
-
     @sanity_function
     def validate_test(self):
         pattern = ''
@@ -96,12 +56,14 @@ class osu_base_test(rfm.RunOnlyRegressionTest):
             pattern = '# OSU MPI Bandwidth Test'
         return sn.assert_found(pattern , self.stdout)
 
-    @run_before('performance')
+    @run_before('run')
     def prepare_run(self):
+        messageSize = '8192' if self.metric == 'latency' else '1048576' 
+        messageSize = messageSize + ':' + messageSize
         self.executable = "srun" 
         self.executable_opts = [
             os.path.join(self.osu_binaries_dir, self.benchmark),
-            '-x', '100', '-i', '1000'
+            '-x', '100', '-i', '1000', '-m', messageSize
         ]
 
     def _extract_metric(self, size):
@@ -112,7 +74,7 @@ class osu_base_test(rfm.RunOnlyRegressionTest):
         make_perf = sn.make_performance_function
         if self.metric == 'latency':
             self.perf_variables = {
-                'latency': make_perf(self._extract_metric(8), 'us')
+                'latency': make_perf(self._extract_metric(8192), 'us')
             }
         else:
             self.perf_variables = {
