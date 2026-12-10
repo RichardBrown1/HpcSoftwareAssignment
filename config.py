@@ -24,8 +24,7 @@ site_configuration = {
     'systems': [
     {
         'name': 'aion',
-        'descr': 'HLHPC Aion cluster',
-        #'hostnames': [r'aion-[0-9]{4}'],
+        'descr': 'ULHPC Aion Access Node',
         'hostnames': [r'.*aion-cluster.*'],
         'modules_system': 'nomod',
         'partitions': [
@@ -45,9 +44,9 @@ site_configuration = {
     },
     {
         'name': 'iris',
-        'descr': 'ULHPC Iris cluster',
-        'hostnames': [r'iris-[0-9]{3}'],
-        'modules_system': 'lmod',
+        'descr': 'ULHPC Iris Access Node',
+        'hostnames': [r'.*iris-cluster.*'],
+        'modules_system': 'nomod',
         'partitions': [
         {
             'name': 'batch',
@@ -68,30 +67,14 @@ site_configuration = {
     'environments': [
     {
         'name': 'local-compilation',
-        'modules': [
-            'env/testing/2025a', 
-            'devel/ReFrame',
-            'toolchain/foss/2025a'
-        ],
         'cc':'mpicc',
         'cxx':'mpicxx',
     },
     {
         'name': 'EasyBuild-compilation',
-        'modules': [
-            'env/testing/2025a', 
-            'devel/ReFrame',
-            'toolchain/foss/2025a',
-            'tools/EasyBuild'
-        ],
     },
     {
         'name': 'existing-module',
-        'modules': [
-            'env/testing/2025a', 
-            'devel/ReFrame',
-            'perf/OSU-Micro-Benchmarks'
-        ],
     },
     ],
 }
