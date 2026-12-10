@@ -82,10 +82,10 @@ class osu_base_test(rfm.RunOnlyRegressionTest):
     def unpack_benchmark_info(self):
         self.benchmark, self.metric = self.benchmark_info
 
-    @run_before('sanity')
+    @run_before('run')
     def set_exec(self):
-        self.executable = "srun"
-        self.executable_opts = [self.benchmark, '--version']
+        self.executable = self.benchmark
+        self.executable_opts = ['--version']
 
     @sanity_function
     def validate_test(self):
@@ -129,13 +129,14 @@ class existing_module_test(osu_base_test):
     osu_binaries_dir = '' 
     init = 'source /etc/profile.d/lmod.sh'   # path as on the compute nodes
 
+    prerun_cmds = [
+        'module add env/testing/2025a',
+        'module add devel/ReFrame',
+        'module add perf/OSU-Micro-Benchmarks',
+        'module add mpi/OpenMPI',
+    ]
+
     @run_before('run')
     def set_cmds(self):
         self.job.launcher = getlauncher('local')()
-        self.prebuild_cmds = [
-            'module add env/testing/2025a',
-            'module add devel/ReFrame',
-            'module add perf/OSU-Micro-Benchmarks',
-            'module add mpi/OpenMPI',
-        ]
     
