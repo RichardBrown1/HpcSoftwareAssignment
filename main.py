@@ -20,14 +20,10 @@ class UnameTest(rfm.RunOnlyRegressionTest):
 class ModuleSystemExistsTest(rfm.RunOnlyRegressionTest):
     valid_systems = ['*']
     valid_prog_environs = ['*']
-    use_mpi_launcher = False
     executable = 'module'
     executable_opts = ['--version']
-    shebang = '#!/bin/bash -l'
     init = 'source /etc/profile.d/lmod.sh'   # path as on the compute nodes
     prerun_cmds   = [init]
-    #executable = 'bash'
-    #executable_opts = ['-lc', '"module --version"']
 
     @run_before('run')
     def no_srun(self):
@@ -42,34 +38,34 @@ class ModuleSystemExistsTest(rfm.RunOnlyRegressionTest):
 
 #TODO consider moving this to osu_base_test
 #OSU Binary Exists {{{
-class binary_exists_test(rfm.RunOnlyRegressionTest):
-    '''Test to see if the binary exists'''
-    valid_systems = ['*']
-    valid_prog_environs = ['*']
-    benchmark = variable(str)
-    pattern = variable(str)
-
-    @run_after('setup')
-    def set_exec(self):
-        self.executable = self.benchmark
-        self.executable_opts = ['--version']
-
-    @sanity_function
-    def validate_test(self):
-        return sn.assert_found(self.pattern, self.stdout)
-
-@rfm.simple_test
-class osu_latency_binary_exists_test(binary_exists_test):
-    descr = 'OSU latency binary exists test'
-    benchmark = 'osu_latency'
-    pattern = '# OSU MPI Latency Test'
-
-@rfm.simple_test
-class osu_bandwidth_binary_exists_test(binary_exists_test):
-    descr = 'OSU bandwidth binary exists test'
-    benchmark = 'osu_bw'
-    pattern = '# OSU MPI Bandwidth Test'
-
+# class binary_exists_test(rfm.RunOnlyRegressionTest):
+#     '''Test to see if the binary exists'''
+#     valid_systems = ['*']
+#     valid_prog_environs = ['*']
+#     benchmark = variable(str)
+#     pattern = variable(str)
+# 
+#     @run_after('setup')
+#     def set_exec(self):
+#         self.executable = self.benchmark
+#         self.executable_opts = ['--version']
+# 
+#     @sanity_function
+#     def validate_test(self):
+#         return sn.assert_found(self.pattern, self.stdout)
+# 
+# @rfm.simple_test
+# class osu_latency_binary_exists_test(binary_exists_test):
+#     descr = 'OSU latency binary exists test'
+#     benchmark = 'osu_latency'
+#     pattern = '# OSU MPI Latency Test'
+# 
+# @rfm.simple_test
+# class osu_bandwidth_binary_exists_test(binary_exists_test):
+#     descr = 'OSU bandwidth binary exists test'
+#     benchmark = 'osu_bw'
+#     pattern = '# OSU MPI Bandwidth Test'
+# 
 # }}}
 
 
@@ -79,8 +75,6 @@ class osu_base_test(rfm.RunOnlyRegressionTest):
 
     valid_systems = ['*']
     valid_prog_environs = ['*']
-    num_tasks = 2
-    num_tasks_per_node = 1
 
     benchmark_info = parameter([('osu_latency', 'latency'), ('osu_bw', 'bandwidth')])
 
@@ -88,10 +82,10 @@ class osu_base_test(rfm.RunOnlyRegressionTest):
     def unpack_benchmark_info(self):
         self.benchmark, self.metric = self.benchmark_info
 
-    @run_after('setup')
+    @run_before('sanity')
     def set_exec(self):
-        self.executable = self.benchmark
-        self.executable_opts = ['--version']
+        self.executable = "srun"
+        self.executable_opts = [self.benchmark, '--version']
 
     @sanity_function
     def validate_test(self):
@@ -102,11 +96,10 @@ class osu_base_test(rfm.RunOnlyRegressionTest):
             pattern = '# OSU MPI Bandwidth Test'
         return sn.assert_found(pattern , self.stdout)
 
-    @run_before('run')
+    @run_before('performance')
     def prepare_run(self):
-        self.executable = 'mpirun'
+        self.executable = "srun" 
         self.executable_opts = [
-            '-np', '2',
             os.path.join(self.osu_binaries_dir, self.benchmark),
             '-x', '100', '-i', '1000'
         ]
@@ -134,14 +127,11 @@ class existing_module_test(osu_base_test):
     valid_prog_environs = ['*']
     kind = 'module'
     osu_binaries_dir = '' 
-    modules = ['env/testing/2025a', 
-            'devel/ReFrame',
-            'perf/OSU-Micro-Benchmarks']
+    init = 'source /etc/profile.d/lmod.sh'   # path as on the compute nodes
 
-    @run_after('setup')
+    @run_before('run')
     def set_cmds(self):
-        self.executable = self.benchmark
-        self.executable_opts = ['--version']
+        self.job.launcher = getlauncher('local')()
         self.prebuild_cmds = [
             'module add env/testing/2025a',
             'module add devel/ReFrame',
