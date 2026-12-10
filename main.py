@@ -2,6 +2,7 @@ import os
 import reframe as rfm
 import reframe.utility.sanity as sn
 import reframe.utility.typecheck as typ
+from reframe.core.backends import getlauncher
 
 #TODO remove this
 #Uname Sanity Test {{{
@@ -14,7 +15,30 @@ class UnameTest(rfm.RunOnlyRegressionTest):
     @sanity_function
     def validate(self):
         return sn.assert_found(r'Linux', self.stdout)
+
+@rfm.simple_test
+class ModuleSystemExistsTest(rfm.RunOnlyRegressionTest):
+    valid_systems = ['*']
+    valid_prog_environs = ['*']
+    use_mpi_launcher = False
+    executable = 'module'
+    executable_opts = ['--version']
+    shebang = '#!/bin/bash -l'
+    init = 'source /etc/profile.d/lmod.sh'   # path as on the compute nodes
+    prerun_cmds   = [init]
+    #executable = 'bash'
+    #executable_opts = ['-lc', '"module --version"']
+
+    @run_before('run')
+    def no_srun(self):
+        self.job.launcher = getlauncher('local')()
+
+    @sanity_function
+    def validate(self):
+        return sn.assert_found(r'.*Modules based on Lua.*', self.stderr)  #lmod prints to stderr and not stdout
 # }}}
+
+
 
 #TODO consider moving this to osu_base_test
 #OSU Binary Exists {{{
@@ -66,19 +90,6 @@ class osu_base_test(rfm.RunOnlyRegressionTest):
 
     @run_after('setup')
     def set_exec(self):
-        self.executable_opts = ['--version']
-
-    @sanity_function
-    def validate_test(self):
-        pattern = ''
-        if self.metric == 'latency':
-            pattern = '# OSU MPI Latency Test'
-        else:
-            pattern = '# OSU MPI Bandwidth Test'
-        return sn.assert_found(pattern , self.stdout)
-
-    @run_after('setup')
-    def set_exec(self):
         self.executable = self.benchmark
         self.executable_opts = ['--version']
 
@@ -122,5 +133,19 @@ class existing_module_test(osu_base_test):
     tags = {'module'}
     valid_prog_environs = ['*']
     kind = 'module'
-    osu_binaries_dir = ''; 
+    osu_binaries_dir = '' 
+    modules = ['env/testing/2025a', 
+            'devel/ReFrame',
+            'perf/OSU-Micro-Benchmarks']
+
+    @run_after('setup')
+    def set_cmds(self):
+        self.executable = self.benchmark
+        self.executable_opts = ['--version']
+        self.prebuild_cmds = [
+            'module add env/testing/2025a',
+            'module add devel/ReFrame',
+            'module add perf/OSU-Micro-Benchmarks',
+            'module add mpi/OpenMPI',
+        ]
     

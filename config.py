@@ -1,25 +1,46 @@
 #All of this needs to be tested
 
+def createPartition(name, descr, access): 
+    return {
+            'name': name,
+            'descr': descr,
+            'scheduler': 'slurm',
+            'launcher': 'srun',
+            'access': [
+                '--partition=batch',
+                '--qos=normal',
+                '--time=0-00:10:00',
+                '--ntasks 2',
+                *access ],
+            'environs': ['existing-module', 'local-compilation'], #TODO add other environments into here
+        }
+
 site_configuration = {
+    'general': [
+        {
+            'use_login_shell': True
+        }
+    ],
     'systems': [
     {
         'name': 'aion',
         'descr': 'HLHPC Aion cluster',
-        'hostnames': [r'aion-[0-9]{4}'],
-        'modules_system': 'lmod',
+        #'hostnames': [r'aion-[0-9]{4}'],
+        'hostnames': [r'.*aion-cluster.*'],
+        'modules_system': 'nomod',
         'partitions': [
-        {
-            'name': 'batch',
-            'descr': 'Aion compute nodes',
-            'scheduler': 'slurm',
-            'launcher': 'srun',
-            'access': ['--partition=batch', '--qos=normal', '--time=0-00:10:00'],
-            'environs': ['existing-module', 'local-compilation'], #TODO add other environments into here
-            #TODO check this param 'max_jobs'
-            'sched_options': {
-                'use_nodes_option': True
-            }
-        }
+        #Same NUMA node 
+        createPartition(
+            "SameNUMA",
+            "Same Numa Node",
+            [
+                "--nodes 1",
+                "--cpus-per-task 1",
+            ]
+        )
+        #Same Physical Socket but differnt NUMA Nodes
+        #Same Compute Node but different Sockets
+        #Different Nodes
         ]
     },
     {
