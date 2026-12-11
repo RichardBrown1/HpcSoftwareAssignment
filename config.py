@@ -29,7 +29,6 @@ site_configuration = {
         'hostnames': [r'.*aion-cluster.*'],
         'modules_system': 'nomod',
         'partitions': [
-        #Same NUMA node - need to retest with mapping but aion has been busy 
         createPartition(
             "SameNUMA",
             "Same Numa Node",
@@ -42,10 +41,47 @@ site_configuration = {
                 ['SLURM_WHOLE', 1],
                 ['SLURM_CPU_BIND', 'map_cpu:0,8']
             ],
-        )
-        #Same Physical Socket but differnt NUMA Nodes - because of virtual sockets being used on Aion
-        #Same Compute Node but different Sockets
-        #Different Nodes
+        ),
+        createPartition(
+            "DifferentNUMA",
+            "Same Physical Socket but differnt NUMA Nodes",
+            [
+                "--nodes 1",
+                "--ntasks 2",
+                "--cpus-per-task 16",
+            ],
+            [
+                ['SLURM_WHOLE', 1],
+                ['SLURM_CPU_BIND', 'map_cpu:0,16']
+            ],
+        ),
+        createPartition(
+            "DifferentSocket",
+            "Same Compute Node but different Sockets",
+            [
+                "--nodes 1",
+                "--ntasks 2",
+                "--cpus-per-task 64",
+            ],
+            [
+                ['SLURM_WHOLE', 1],
+                ['SLURM_CPU_BIND', 'map_cpu:0,64']
+            ],
+        ),
+        createPartition(
+            "DifferentNodes",
+            "Different Compute Nodes",
+            [
+                "--nodes 2",
+                "--ntasks 2",
+                "--ntasks-per-node 1",
+                "--cpus-per-task 64",
+            ],
+            [
+                ['SLURM_WHOLE', 1],
+                ['SLURM_CPU_BIND', 'map_cpu:0']
+            ],
+        ),
         ]
     },
     {
