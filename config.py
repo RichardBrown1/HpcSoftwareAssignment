@@ -9,7 +9,7 @@ def createPartition(name, descr, access, env_vars):
             'access': [
                 '--partition=batch',
                 '--qos=normal',
-                '--time=0-00:10:00',
+                '--time=0-00:10:00', #Might need to increase this if build times are long
                 '--exclusive',
                 *access ],
             'environs': ['existing-module'], #TODO add other environments into here
