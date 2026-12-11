@@ -1,6 +1,6 @@
 #All of this needs to be tested
 
-def createPartition(name, descr, access): 
+def createPartition(name, descr, access, env_vars): 
     return {
             'name': name,
             'descr': descr,
@@ -9,10 +9,11 @@ def createPartition(name, descr, access):
             'access': [
                 '--partition=batch',
                 '--qos=normal',
-                '--time=0-00:10:00',
-                '--ntasks 2',
+               #'--exclusive' ,Ideally we should benchmark with this flag but if HPC is full this delays the job scheduler   
+                '--time=0-00:05:00', #Might need to increase this if build times are long
                 *access ],
             'environs': ['existing-module'], #TODO add other environments into here
+            'env_vars': env_vars,
         }
 
 site_configuration = {
@@ -28,18 +29,59 @@ site_configuration = {
         'hostnames': [r'.*aion-cluster.*'],
         'modules_system': 'nomod',
         'partitions': [
-        #Same NUMA node 
         createPartition(
             "SameNUMA",
             "Same Numa Node",
             [
                 "--nodes 1",
+                "--ntasks 2",
                 "--cpus-per-task 1",
-            ]
-        )
-        #Same Physical Socket but differnt NUMA Nodes
-        #Same Compute Node but different Sockets
-        #Different Nodes
+            ],
+            [
+                ['SLURM_WHOLE', 1],
+                ['SLURM_CPU_BIND', 'cores']
+            ],
+        ),
+        createPartition(
+            "DifferentNUMA",
+            "Same Physical Socket but differnt NUMA Nodes",
+            [
+                "--nodes 1",
+                "--ntasks 2",
+                "--cpus-per-task 1",
+            ],
+            [
+                ['SLURM_WHOLE', 1],
+                ['SLURM_CPU_BIND', 'ldoms']
+            ],
+        ),
+        createPartition(
+            "DifferentSocket",
+            "Same Compute Node but different Sockets",
+            [
+                "--nodes 1",
+                "--ntasks 2",
+                "--cpus-per-task 1",
+            ],
+            [
+                ['SLURM_WHOLE', 1],
+                ['SLURM_CPU_BIND', 'sockets']
+            ],
+        ),
+        createPartition(
+            "DifferentNodes",
+            "Different Compute Nodes",
+            [
+                "--nodes 2",
+                "--ntasks 2",
+                "--ntasks-per-node 1",
+                "--cpus-per-task 1",
+            ],
+            [
+                ['SLURM_WHOLE', 1],
+                ['SLURM_CPU_BIND', 'none']
+            ],
+        ),
         ]
     },
     {
@@ -48,20 +90,54 @@ site_configuration = {
         'hostnames': [r'.*iris-cluster.*'],
         'modules_system': 'nomod',
         'partitions': [
-        {
-            'name': 'batch',
-            'descr': 'Iris Skylake compute nodes via batch partition',
-            'scheduler': 'slurm',
-            'launcher': 'srun',
-            'access': ['--partition=batch', '--qos=normal', '-C skylake', '--time=0-00:10:00'],
-            'environs': ['existing-module', 'local-compilation'], #TODO add other environments into here
-            #TODO check this 'max_jobs'
-            'sched_options': {
-                'use_nodes_option': True
-            }
-        },
+            createPartition(
+            "SameNUMA",
+            "Same Numa Node",
+            [
+                "-C broadwell", #iris has broadwell and skylake archs
+                "--nodes 1",
+                "--ntasks 2",
+                "--cpus-per-task 1",
+            ],
+            [
+                ['PMIX_MCA_gds', 'hash'],
+                ['SLURM_CPU_BIND', 'cores']
+            ],
+            ),
+            #Iris doesn't have a different NUMA node but same Socket (as there's no virtualisation like Iris)  
+            createPartition(
+            "DifferentSocket",
+            "Different physical socket but same compute node",
+            [
+                "-C broadwell", #iris has broadwell and skylake archs
+                "--nodes 1",
+                "--ntasks 2",
+                "--sockets-per-node=2",
+                "--ntasks-per-socket=1",
+                "--cpus-per-task 1",
+            ],
+            [
+                ['PMIX_MCA_gds', 'hash'],
+                ['SLURM_CPU_BIND', 'sockets'],
+            ],
+            ),
+            createPartition(
+            "DifferentNode",
+            "Different node",
+            [
+                "-C broadwell", #iris has broadwell and skylake archs
+                "--nodes 2",
+                "--ntasks 2",
+                "--ntasks-per-node 1",
+                "--cpus-per-task 1"
+            ],
+            [
+                ['PMIX_MCA_gds', 'hash'],
+                ['SLURM_CPU_BIND', 'none'], #socket 0 is preferred
+            ],
+            ),
         ]
-    }
+    },
     ],
 
     'environments': [
