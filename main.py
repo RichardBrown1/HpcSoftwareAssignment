@@ -6,32 +6,32 @@ from reframe.core.backends import getlauncher
 
 #TODO remove this
 #Uname Sanity Test {{{
-@rfm.simple_test
-class UnameTest(rfm.RunOnlyRegressionTest):
-    valid_systems = ['*']
-    valid_prog_environs = ['*']
-    executable = 'uname'
-
-    @sanity_function
-    def validate(self):
-        return sn.assert_found(r'Linux', self.stdout)
-
-@rfm.simple_test
-class ModuleSystemExistsTest(rfm.RunOnlyRegressionTest):
-    valid_systems = ['*']
-    valid_prog_environs = ['*']
-    executable = 'module'
-    executable_opts = ['--version']
-    init = 'source /etc/profile.d/lmod.sh'   # path as on the compute nodes
-    prerun_cmds   = [init]
-
-    @run_before('run')
-    def no_srun(self):
-        self.job.launcher = getlauncher('local')()
-
-    @sanity_function
-    def validate(self):
-        return sn.assert_found(r'.*Modules based on Lua.*', self.stderr)  #lmod prints to stderr and not stdout
+#@rfm.simple_test
+#class UnameTest(rfm.RunOnlyRegressionTest):
+#    valid_systems = ['*']
+#    valid_prog_environs = ['*']
+#    executable = 'uname'
+#
+#    @sanity_function
+#    def validate(self):
+#        return sn.assert_found(r'Linux', self.stdout)
+#
+#@rfm.simple_test
+#class ModuleSystemExistsTest(rfm.RunOnlyRegressionTest):
+#    valid_systems = ['*']
+#    valid_prog_environs = ['*']
+#    executable = 'module'
+#    executable_opts = ['--version']
+#    init = 'source /etc/profile.d/lmod.sh'   # path as on the compute nodes
+#    prerun_cmds   = [init]
+#
+#    @run_before('run')
+#    def no_srun(self):
+#        self.job.launcher = getlauncher('local')()
+#
+#    @sanity_function
+#    def validate(self):
+#        return sn.assert_found(r'.*Modules based on Lua.*', self.stderr)  #lmod prints to stderr and not stdout
 # }}}
 
 #TODO actually write the tests this is modified from the reframe website
@@ -49,11 +49,13 @@ class osu_base_test(rfm.RunOnlyRegressionTest):
 
     @sanity_function
     def validate_test(self):
-        pattern = ''
-        if self.metric == 'latency':
-            pattern = '# OSU MPI Latency Test'
-        else:
-            pattern = '# OSU MPI Bandwidth Test'
+        affinity = sn.extractsingle(
+            r"(pid \d+'s current affinity list: .*)",
+            self.stdout,
+            1,
+        )
+        sn.print(affinity)
+        pattern = '# OSU MPI Latency Test' if self.metric == 'latency' else '# OSU MPI Bandwidth Test'
         return sn.assert_found(pattern , self.stdout)
 
     @run_before('run')
@@ -96,6 +98,7 @@ class existing_module_test(osu_base_test):
         'module add devel/ReFrame',
         'module add perf/OSU-Micro-Benchmarks',
         'module add mpi/OpenMPI',
+        'taskset -cp $$',
     ]
 
     @run_before('run')
