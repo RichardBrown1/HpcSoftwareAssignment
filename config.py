@@ -1,6 +1,6 @@
 #All of this needs to be tested
 
-def createPartition(name, descr, access): 
+def createPartition(name, descr, access, env_vars): 
     return {
             'name': name,
             'descr': descr,
@@ -10,9 +10,10 @@ def createPartition(name, descr, access):
                 '--partition=batch',
                 '--qos=normal',
                 '--time=0-00:10:00',
-                '--ntasks 2',
+                '--exclusive',
                 *access ],
             'environs': ['existing-module'], #TODO add other environments into here
+            'env_vars': env_vars,
         }
 
 site_configuration = {
@@ -28,14 +29,19 @@ site_configuration = {
         'hostnames': [r'.*aion-cluster.*'],
         'modules_system': 'nomod',
         'partitions': [
-        #Same NUMA node 
+        #Same NUMA node - need to retest with mapping but aion has been busy 
         createPartition(
             "SameNUMA",
             "Same Numa Node",
             [
                 "--nodes 1",
-                "--cpus-per-task 1",
-            ]
+                "--ntasks 2",
+                "--cpus-per-task 16",
+            ],
+            [
+                ['SLURM_WHOLE', 1],
+                ['SLURM_CPU_BIND', 'map_cpu:0,8']
+            ],
         )
         #Same Physical Socket but differnt NUMA Nodes
         #Same Compute Node but different Sockets
@@ -48,20 +54,23 @@ site_configuration = {
         'hostnames': [r'.*iris-cluster.*'],
         'modules_system': 'nomod',
         'partitions': [
-        {
-            'name': 'batch',
-            'descr': 'Iris Skylake compute nodes via batch partition',
-            'scheduler': 'slurm',
-            'launcher': 'srun',
-            'access': ['--partition=batch', '--qos=normal', '-C skylake', '--time=0-00:10:00'],
-            'environs': ['existing-module', 'local-compilation'], #TODO add other environments into here
-            #TODO check this 'max_jobs'
-            'sched_options': {
-                'use_nodes_option': True
-            }
-        },
+            createPartition(
+            "SameNUMA",
+            "Same Numa Node",
+            [
+                "-C broadwell", #iris has broadwell and skylake archs
+                "--nodes 1",
+                "--ntasks 2",
+                "--cpus-per-task 7",
+            ],
+            [
+                #['SLURM_WHOLE', 1],
+                ['PMIX_MCA_gds', 'hash'],
+                ['SLURM_CPU_BIND', 'map_cpu:0,8'],
+            ],
+            )
         ]
-    }
+    },
     ],
 
     'environments': [
