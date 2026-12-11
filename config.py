@@ -43,7 +43,7 @@ site_configuration = {
                 ['SLURM_CPU_BIND', 'map_cpu:0,8']
             ],
         )
-        #Same Physical Socket but differnt NUMA Nodes
+        #Same Physical Socket but differnt NUMA Nodes - because of virtual sockets being used on Aion
         #Same Compute Node but different Sockets
         #Different Nodes
         ]
@@ -64,11 +64,40 @@ site_configuration = {
                 "--cpus-per-task 7",
             ],
             [
-                #['SLURM_WHOLE', 1],
                 ['PMIX_MCA_gds', 'hash'],
                 ['SLURM_CPU_BIND', 'map_cpu:0,8'],
             ],
-            )
+            ),
+            #Iris doesn't have a different NUMA node but same Socket (as there's no virtualisation like Iris)  
+            createPartition(
+            "DifferentSocket",
+            "Different physical socket but same compute node",
+            [
+                "-C broadwell", #iris has broadwell and skylake archs
+                "--nodes 1",
+                "--ntasks 2",
+                "--cpus-per-task 14",
+            ],
+            [
+                ['PMIX_MCA_gds', 'hash'],
+                ['SLURM_CPU_BIND', 'map_cpu:0,1'],
+            ],
+            ),
+            createPartition(
+            "DifferentNode",
+            "Different node",
+            [
+                "-C broadwell", #iris has broadwell and skylake archs
+                "--nodes 2",
+                "--ntasks 2",
+                "--ntasks-per-node 1",
+                "--cpus-per-task 14"
+            ],
+            [
+                ['PMIX_MCA_gds', 'hash'],
+                ['SLURM_CPU_BIND', 'map_cpu:0'],
+            ],
+            ),
         ]
     },
     ],
