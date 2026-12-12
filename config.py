@@ -36,10 +36,11 @@ site_configuration = {
                 "--nodes 1",
                 "--ntasks 2",
                 "--cpus-per-task 1",
+                "--exclusive",
             ],
             [
                 ['SLURM_WHOLE', 1],
-                ['SLURM_CPU_BIND', 'cores']
+                ['SLURM_CPU_BIND', 'map_cpu:0,1']
             ],
         ),
         createPartition(
@@ -49,10 +50,11 @@ site_configuration = {
                 "--nodes 1",
                 "--ntasks 2",
                 "--cpus-per-task 1",
+                "--exclusive",
             ],
             [
                 ['SLURM_WHOLE', 1],
-                ['SLURM_CPU_BIND', 'ldoms']
+                ['SLURM_CPU_BIND', 'map_cpu:0,16']
             ],
         ),
         createPartition(
@@ -62,10 +64,11 @@ site_configuration = {
                 "--nodes 1",
                 "--ntasks 2",
                 "--cpus-per-task 1",
+                "--exclusive",
             ],
             [
                 ['SLURM_WHOLE', 1],
-                ['SLURM_CPU_BIND', 'sockets']
+                ['SLURM_CPU_BIND', 'map_cpu:0,64']
             ],
         ),
         createPartition(
@@ -76,6 +79,7 @@ site_configuration = {
                 "--ntasks 2",
                 "--ntasks-per-node 1",
                 "--cpus-per-task 1",
+                "--exclusive",
             ],
             [
                 ['SLURM_WHOLE', 1],
