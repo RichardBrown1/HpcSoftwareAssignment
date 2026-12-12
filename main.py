@@ -55,7 +55,7 @@ class existing_module_test(osu_base_test):
     '''Run tests using module system'''
     descr = 'OSU Performance Test using Existing Modules'
     tags = {'module'}
-    valid_prog_environs = ['*']
+    valid_prog_environs = ['existing-module']
     kind = 'module'
     osu_binaries_dir = '' 
     init = 'source /etc/profile.d/lmod.sh'   # path as on the compute nodes
@@ -68,3 +68,51 @@ class existing_module_test(osu_base_test):
         'taskset -cp $$',
     ]
     
+
+class OSUBuildLocal(rfm.CompileOnlyRegressionTest):
+    '''Build OSU Micro-Benchmarks 7.5 from source with foss/2025a'''
+    descr = 'Build OSU Micro-Benchmarks 7.5 from source with foss/2025a'
+    valid_systems = ['*']
+    valid_prog_environs = ['local-compilation']
+    build_system = 'Autotools'
+    sourcesdir = None
+    build_locally = False
+
+    @run_before('compile')
+    def prepare_build(self):
+        self.prebuild_cmds = [
+            'module load env/testing/2025a',
+            'module load toolchain/foss/2025a',
+            'wget https://mvapich.cse.ohio-state.edu/download/mvapich/osu-micro-benchmarks-7.5.tar.gz',
+            'tar xzf osu-micro-benchmarks-7.5.tar.gz',
+            'cd osu-micro-benchmarks-7.5',
+        ]
+        self.build_system.max_concurrency = 8
+
+    @sanity_function
+    def validate_build(self):
+        bindir = os.path.join(self.stagedir, 'osu-micro-benchmarks-7.5',
+                              'c', 'mpi', 'pt2pt', 'standard')
+        return sn.all([
+            sn.path_exists(os.path.join(bindir, 'osu_latency')),
+            sn.path_exists(os.path.join(bindir, 'osu_bw')),
+        ])
+
+
+@rfm.simple_test
+class local_compilation_test(osu_base_test):
+    '''Run tests using OSU compiled from source'''
+    descr = 'OSU Performance Test using binaries compiled from source'
+    tags = {'local'}
+    valid_prog_environs = ['local-compilation']
+    osu_build = fixture(OSUBuildLocal, scope='environment')
+    prerun_cmds = [
+        'module load env/testing/2025a',
+        'module load toolchain/foss/2025a',
+    ]
+
+    @run_after('setup')
+    def set_binaries_dir(self):
+        self.osu_binaries_dir = os.path.join(
+            self.osu_build.stagedir,
+            'osu-micro-benchmarks-7.5', 'c', 'mpi', 'pt2pt', 'standard')

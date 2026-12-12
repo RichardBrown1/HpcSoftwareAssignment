@@ -12,7 +12,7 @@ def createPartition(name, descr, access, env_vars):
                #'--exclusive' ,Ideally we should benchmark with this flag but if HPC is full this delays the job scheduler   
                 '--time=0-00:05:00', #Might need to increase this if build times are long
                 *access ],
-            'environs': ['existing-module'], #TODO add other environments into here
+            'environs': ['existing-module', 'local-compilation'], #TODO add other environments into here
             'env_vars': env_vars,
         }
 
