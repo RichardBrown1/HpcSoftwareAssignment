@@ -100,8 +100,4 @@ class existing_module_test(osu_base_test):
         'module add mpi/OpenMPI',
         'taskset -cp $$',
     ]
-
-    @run_before('run')
-    def set_cmds(self):
-        self.job.launcher = getlauncher('local')()
     
