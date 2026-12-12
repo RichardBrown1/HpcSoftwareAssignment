@@ -5,7 +5,7 @@ def createPartition(name, descr, access, env_vars):
             'name': name,
             'descr': descr,
             'scheduler': 'slurm',
-            'launcher': 'srun',
+            'launcher': 'local',
             'access': [
                 '--partition=batch',
                 '--qos=normal',
