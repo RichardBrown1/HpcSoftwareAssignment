@@ -1,4 +1,3 @@
-from reframe.core.backends import getlauncher
 import os
 import reframe as rfm
 import reframe.utility.sanity as sn
@@ -117,7 +116,3 @@ class local_compilation_test(osu_base_test):
         self.osu_binaries_dir = os.path.join(
             self.osu_build.stagedir,
             'osu-micro-benchmarks-7.5', 'c', 'mpi', 'pt2pt', 'standard')
-
-    @run_before('run')
-    def set_launcher(self):
-        self.job.launcher = getlauncher('local')()
