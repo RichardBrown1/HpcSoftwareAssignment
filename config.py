@@ -10,7 +10,7 @@ def createPartition(name, descr, access, env_vars):
                 '--partition=batch',
                 '--qos=normal',
                 '--exclusive', # Ideally we should benchmark with this flag but if HPC is full this delays the job scheduler   
-                '--time=0-00:05:00', #Might need to increase this if build times are long
+                '--time=0-00:02:00', #Might need to increase this if build times are long
                 "--ntasks 2",
                 *access ],
             'environs': ['existing-module', 'local-compilation', 'EasyBuild-compilation'],
@@ -26,7 +26,7 @@ def createAionPartition(name, descr, access, env_vars):
 
 def createIrisPartition(name, descr, access, env_vars):
     access += [
-        "-C broadwell", #iris has broadwell and skylake archs
+        "-C skylake", #iris has broadwell and skylake archs
         "--sockets-per-node=2",
     ]
     return createPartition(name, descr, access, env_vars)
