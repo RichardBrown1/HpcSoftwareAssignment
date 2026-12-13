@@ -1,0 +1,9 @@
+system,partition,avg_latency_us,avg_bandwidth_MBps,latency_samples,bandwidth_samples
+aion,DifferentNUMA,2.7883,12525.2028,18,18
+aion,DifferentNodes,4.3550,12310.7450,18,18
+aion,DifferentSocket,4.2828,9876.6144,18,18
+aion,SameL3,1.0200,15004.1144,18,18
+aion,SameNUMA,2.6911,12590.2411,18,18
+iris,DifferentNode,4.3650,12116.7867,18,18
+iris,DifferentSocket,4.4818,16029.1065,17,17
+iris,SameNUMA,3.1867,16171.7087,15,15
