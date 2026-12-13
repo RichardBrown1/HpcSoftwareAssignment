@@ -13,7 +13,7 @@ def createPartition(name, descr, access, env_vars):
                 '--time=0-00:05:00', #Might need to increase this if build times are long
                 "--ntasks 2",
                 *access ],
-            'environs': ['existing-module', 'local-compilation'], #TODO add other environments into here
+            'environs': ['existing-module', 'local-compilation', 'EasyBuild-compilation'],
             'env_vars': env_vars,
         }
 
