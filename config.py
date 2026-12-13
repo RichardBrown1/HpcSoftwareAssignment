@@ -9,12 +9,19 @@ def createPartition(name, descr, access, env_vars):
             'access': [
                 '--partition=batch',
                 '--qos=normal',
-               #'--exclusive' ,Ideally we should benchmark with this flag but if HPC is full this delays the job scheduler   
+                '--exclusive', # Ideally we should benchmark with this flag but if HPC is full this delays the job scheduler   
                 '--time=0-00:05:00', #Might need to increase this if build times are long
                 *access ],
-            'environs': ['existing-module', 'local-compilation'], #TODO add other environments into here
+            'environs': ['existing-module'], #'local-compilation'], #TODO add other environments into here
             'env_vars': env_vars,
         }
+
+def createAionPartition(name, descr, access, env_vars):
+    access += [
+        "--sockets-per-node=8",
+        "--cores-per-socket=16"
+    ]
+    return createPartition(name, descr, access, env_vars)
 
 site_configuration = {
     'general': [
@@ -29,14 +36,13 @@ site_configuration = {
         'hostnames': [r'.*aion-cluster.*'],
         'modules_system': 'nomod',
         'partitions': [
-        createPartition(
+        createAionPartition(
             "SameNUMA",
             "Same Numa Node",
             [
                 "--nodes 1",
                 "--ntasks 2",
-                "--cpus-per-task 1",
-                "--exclusive",
+                "--cpus-per-task 64",
             ],
             [
                 ['SLURM_WHOLE', 1],
@@ -49,8 +55,7 @@ site_configuration = {
             [
                 "--nodes 1",
                 "--ntasks 2",
-                "--cpus-per-task 1",
-                "--exclusive",
+                "--cpus-per-task 64",
             ],
             [
                 ['SLURM_WHOLE', 1],
@@ -63,8 +68,7 @@ site_configuration = {
             [
                 "--nodes 1",
                 "--ntasks 2",
-                "--cpus-per-task 1",
-                "--exclusive",
+                "--cpus-per-task 64",
             ],
             [
                 ['SLURM_WHOLE', 1],
@@ -78,12 +82,11 @@ site_configuration = {
                 "--nodes 2",
                 "--ntasks 2",
                 "--ntasks-per-node 1",
-                "--cpus-per-task 1",
-                "--exclusive",
+                "--cpus-per-task 128",
             ],
             [
                 ['SLURM_WHOLE', 1],
-                ['SLURM_CPU_BIND', 'none']
+                ['SLURM_CPU_BIND', 'map_cpu:0']
             ],
         ),
         ]
