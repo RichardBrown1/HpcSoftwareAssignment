@@ -29,6 +29,7 @@ def createIrisPartition(name, descr, access, env_vars):
         "-C broadwell", #iris has broadwell and skylake archs
         "--sockets-per-node=2",
     ]
+    return createPartition(name, descr, access, env_vars)
 
 site_configuration = {
     'general': [
