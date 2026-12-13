@@ -1,0 +1,133 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, enumitem}
+\usepackage{pgfplots, pgfplotstable}
+\usepackage[bottom=2.0cm, right=1.0cm, left=1.0cm, top=1.0cm]{geometry}
+\usepackage[backend=biber, style=ieee]{biblatex}
+\addbibresource{refs.bib}
+\pgfplotsset{compat=1.18}
+
+\title{Performance Analysis Report of Uni.LU HPC systems}
+\author{Anastasiia Alekseeva, Richard Brown, Ali Mehrabi}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\vspace{-1em}
+
+\section{Introduction}
+\paragraph{}
+This performance analysis report mesaures intra-node and inter-node latency and bandwidth 
+of the HPC systems at the University of Luxembourg.
+This is done through using ReFrame regression tests as a test harness for OSU Micro-Benchmarks
+ suite.
+
+\paragraph{}
+The University of Luxembourg has two HPC systems, named AION and IRIS. 
+In each node of AION there are 2 AMD Epyc ROME 7H12 64 core processors.  
+IRIS meanwhile is has heterogeneous, with Intel Broadwell and Intel Skylake processors. 
+For this performance analysis Broadwell will be used. As it is the most common 
+Broadwell 
+
+\section{Method}
+
+\subsection{Core Program}
+\begin{enumerate}[noitemsep, topsep=0pt]
+  \item Rank 0 creates \verb|grid|, which will hold the result grid.
+\end{enumerate}
+
+\subsection{Plot Parameter}
+If the ``plot'' parameter is specified, there will be a gnuplot output of the before and after of the heat diffusion. This is implemented in serial.
+
+\section{Results}
+\subsection{Average Temperature}
+
+\subsection{Timing}
+\pgfplotstableread{
+Procs  Calc               Comm               Total
+1      1.255580881000     0.000796677800     1.256377558800
+2      0.629499340200     0.033322052200     0.662821392400
+4      0.323750099500     0.108284223900     0.432034323400
+8      0.158779598900     0.097243972800     0.256023571700
+16     0.078218885400     0.091762129362     0.169981014763
+32     0.040033655037     0.064018447294     0.104052102331
+64     0.027241603712     0.070165379806     0.097406983519
+128    0.020139844492     0.064122581745     0.084262426238
+}\timingdata
+% T_1 = total time of the 1-process run
+\pgfplotstablegetelem{0}{Total}\of\timingdata
+\pgfmathsetmacro{\Tone}{\pgfplotsretval}
+\begin{table}[htbp]
+  \centering
+  \caption{Average timing per process (in seconds) collected on AION over 5 runs.}
+  \label{tab:timing}
+  \pgfplotstabletypeset[
+    columns={Procs,Calc,Comm,Total},
+    columns/Procs/.style={column name={\# of Processes}, string type},
+    columns/Calc/.style={column name={Calculation}, fixed, fixed zerofill, precision=4},
+    columns/Comm/.style={column name={Communication}, fixed, fixed zerofill, precision=4},
+    columns/Total/.style={column name={Total}, fixed, fixed zerofill, precision=4},
+    every head row/.style={before row=\hline, after row=\hline},
+    every last row/.style={after row=\hline},
+    column type=c,
+  ]{\timingdata}
+\end{table}
+
+\begin{itemize}[noitemsep, topsep=0pt]
+  \item Speedup is calculated as $S(N) = \frac{T(1)}{T(N)}$, where $N$ is the number of processors.
+  \item Normalized time is $\frac{\text{Time Type}(N)}{\text{Total Time with 1 process}}$, where $N$ is the number of processors and Type is Total, Calculation or Communication.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.48\textwidth, height=5cm,
+        xlabel={\# of Processes},
+        ylabel={Speedup ($T_1 / T_p$)},
+        xmin=1, xmax=128, xmode=log, log basis x={2},
+        xtick={1,2,4,8,16,32,64,128},
+        xticklabels={1,2,4,8,16,32,64,128},
+        grid=major,
+        ymin=0, ymax=16,
+        mark size=2pt,
+        legend pos=north west,
+      ]
+      \addplot+[mark=*] table[x=Procs, y expr=\Tone/\thisrow{Total}] {\timingdata};
+      \addplot+[dashed, no marks, gray] table[x=Procs, y=Procs] {\timingdata};
+      \legend{Measured, Ideal}
+    \end{axis}
+  \end{tikzpicture}
+  \begin{tikzpicture}
+    \begin{axis}[
+        width=0.48\textwidth, height=5cm,
+        xlabel={\# of Processes},
+        ylabel={Normalized Time},
+        xmin=1, xmax=128, xmode=log, log basis x={2},
+        xtick={1,2,4,8,16,32,64,128},
+        xticklabels={1,2,4,8,16,32,64,128},
+        ymin=0,
+        mark size=1.5pt,
+        legend style={at={(axis description cs:0.50,0.60)}, anchor=north west}
+      ]
+      \addplot+[mark=*]         table[x=Procs, y expr=\thisrow{Total}/\Tone] {\timingdata};
+      \addplot+[mark=square*]   table[x=Procs, y expr=\thisrow{Calc}/\Tone]  {\timingdata};
+      \addplot+[mark=triangle*] table[x=Procs, y expr=\thisrow{Comm}/\Tone]  {\timingdata};
+      \legend{Total, Calculation, Communication}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Performance comparison relative to 1 process: speedup (left) and normalized timing (right).}
+  \label{fig:performance_comparison}
+\end{figure}
+
+\subsection{Explanation}
+The calculation scales well; it is close to ideal up to 32 processes.
+Oddly in the communication measurements it is slower in the 4--16 process range than in the 32--128 process range.
+The crossover, where communication becomes greater than calculation, is at 16 processes. From 32 processes onward, there is a plateau in the speedup which can be explained by Amdahl's law
+as the speedup of the parallelism is limited by the fraction that cannot be parallelised.
+Although AION has two physical sockets of 64 cores each\footfullcite{ulhpc_aion_compute}, the inter-socket communication time (which should be visible in the communication time for 128 processes) did not have a measurable effect on the results.
+
+\section{Conclusion}
+
+
+\end{document}

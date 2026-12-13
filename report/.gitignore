@@ -1,0 +1,7 @@
+*.aux
+*.bcf
+*.fdb_*
+*.fls
+*.log
+*.run.xml
+*.synctex.gz
