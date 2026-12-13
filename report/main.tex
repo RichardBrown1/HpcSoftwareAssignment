@@ -18,26 +18,68 @@
 \section{Introduction}
 \paragraph{}
 This performance analysis report mesaures intra-node and inter-node latency and bandwidth 
-of the HPC systems at the University of Luxembourg.
+of the HPC clusters at the University of Luxembourg.
 This is done through using ReFrame regression tests as a test harness for OSU Micro-Benchmarks
  suite.
 
-\paragraph{}
-The University of Luxembourg has two HPC systems, named AION and IRIS. 
-In each node of AION there are 2 AMD Epyc ROME 7H12 64 core processors.  
-IRIS meanwhile is has heterogeneous, with Intel Broadwell and Intel Skylake processors. 
-For this performance analysis Broadwell will be used. As it is the most common 
-Broadwell 
+\subsection{Systems}
+The University of Luxembourg has two HPC clusters, named AION and IRIS. 
+In each node of AION there are 2 AMD Epyc ROME 7H12 64 core processors \cite{ulhpc_aion_compute}.
+IRIS meanwhile has a heterogeneous node configuration, we used "Regular Broadwell" nodes 
+for this analysis since it is the most common node on the system. 
+Henceforth any reference to IRIS will be to the "Regular Broadwell" nodes.
+Each Broadwell node contains 2 Xeon E5-2680v4 with 14 cores. 
+\cite{ulhpc_iris_compute}
 
-\section{Method}
+\subsection{Test Suite}
+The OSU Microbenchmark 7.5 Suite is used.
+\begin{itemize}[noitemsep, topsep=0pt]
+    \item The latency test is performed by using the \verb|osu_latency| binary 
+    \item The bandwidth test is performed by using the \verb|osu_bw| binary 
+\end{itemize}
 
-\subsection{Core Program}
+\subsection{Builds}
+Three different builds of the OSU Microbenchmark suite will be compared within this analysis. 
 \begin{enumerate}[noitemsep, topsep=0pt]
-  \item Rank 0 creates \verb|grid|, which will hold the result grid.
+    \item Using an existing module from the Lmod system on the HPC cluster
+    \item Performing a local compilation
+    \item Using EasyBuild
 \end{enumerate}
 
-\subsection{Plot Parameter}
-If the ``plot'' parameter is specified, there will be a gnuplot output of the before and after of the heat diffusion. This is implemented in serial.
+\subsection{Test Configurations}
+The reframe test configurations are located in \verb|config.py|. 
+\paragraph{}
+AION has 5 configurations
+\begin{enumerate}[noitemsep, topsep=0pt]
+    \item L3 cache latency test
+    \item Same NUMA node but on different L3 cache test
+    \item Different NUMA node but same physical socket
+    \item Same physical socket but different NUMA Node
+    \item Different compute nodes
+\end{enumerate} 
+
+\paragraph{}
+IRIS has 3 configurations
+\begin{enumerate}[noitemsep, topsep=0pt]
+    \item Same NUMA node
+    \item Same physical socket but different NUMA Node
+    \item Different compute nodes
+\end{enumerate}
+
+\paragraph{}
+The L3 cache latency test was added to AION as tasks on the same L3 Cache are faster than the tasks on different L3 Cache. \\
+IRIS does not have this distinction as the Broadwell architecture has a single L3 Cache that is shared among all cores in a ring layout. \cite{intel_xeon_scalable_2022}
+
+\paragraph{}
+Unlike AION, IRIS also does not have different NUMA nodes on the same socket. 
+This is because each physical socket in AION is configured to have 4 NUMA domains. 
+\cite{ulhpc_aion_compute}
+
+
+\section{Method}
+The tests are implemented using ReFrame. 
+Each test is rerun 5 times, this is to reduce noise and bias.
+The instructions on how to run the test are contained in \verb|README.MD|
 
 \section{Results}
 \subsection{Average Temperature}
@@ -120,14 +162,10 @@ Procs  Calc               Comm               Total
   \label{fig:performance_comparison}
 \end{figure}
 
-\subsection{Explanation}
-The calculation scales well; it is close to ideal up to 32 processes.
-Oddly in the communication measurements it is slower in the 4--16 process range than in the 32--128 process range.
-The crossover, where communication becomes greater than calculation, is at 16 processes. From 32 processes onward, there is a plateau in the speedup which can be explained by Amdahl's law
-as the speedup of the parallelism is limited by the fraction that cannot be parallelised.
-Although AION has two physical sockets of 64 cores each\footfullcite{ulhpc_aion_compute}, the inter-socket communication time (which should be visible in the communication time for 128 processes) did not have a measurable effect on the results.
+
 
 \section{Conclusion}
 
+\printbibliography
 
 \end{document}
