@@ -44,6 +44,18 @@ site_configuration = {
         'modules_system': 'nomod',
         'partitions': [
         createAionPartition(
+            "SameL3",
+            "Same L3 Cache",
+            [
+                "--nodes 1",
+                "--cpus-per-task 64",
+            ],
+            [
+                ['SLURM_WHOLE', 1],
+                ['SLURM_CPU_BIND', 'map_cpu:0,1']
+            ],
+        ),
+        createAionPartition(
             "SameNUMA",
             "Same Numa Node",
             [
@@ -52,7 +64,7 @@ site_configuration = {
             ],
             [
                 ['SLURM_WHOLE', 1],
-                ['SLURM_CPU_BIND', 'map_cpu:0,1']
+                ['SLURM_CPU_BIND', 'map_cpu:0,4']
             ],
         ),
         createAionPartition(
@@ -101,6 +113,7 @@ site_configuration = {
         'hostnames': [r'.*iris-cluster.*'],
         'modules_system': 'nomod',
         'partitions': [
+            #Iris shares L3 cache across all cores in a ring cache
             createIrisPartition(
             "SameNUMA",
             "Same Numa Node",
