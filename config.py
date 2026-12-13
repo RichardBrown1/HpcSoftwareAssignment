@@ -137,7 +137,6 @@ site_configuration = {
             [
                 ['PMIX_MCA_gds', 'hash'],
                 ['SLURM_CPU_BIND', 'map_cpu:0,1'] #Iris has interleaved core numbering
-                ['SLURM_CPU_BIND', 'sockets'],
             ],
             ),
             createIrisPartition(
