@@ -34,6 +34,10 @@ pip install -r requirements.txt
 ```bash
 reframe -C config.py -c main.py -r --performance-report --reruns 5
 ```
+Run a single variant by tag (`module`, `local` or `easybuild`), e.g. only the EasyBuild one:
+```bash
+reframe -C config.py -c main.py -r -t easybuild --performance-report
+```
 
 ## 6. Results
 - `output/`: the logs and scripts of each test

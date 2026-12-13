@@ -116,3 +116,51 @@ class local_compilation_test(osu_base_test):
         self.osu_binaries_dir = os.path.join(
             self.osu_build.stagedir,
             'osu-micro-benchmarks-7.5', 'c', 'mpi', 'pt2pt', 'standard')
+
+
+EB_CONFIG = 'OSU-Micro-Benchmarks-7.5-gompi-2025a.eb'
+EB_MODULE = 'perf/OSU-Micro-Benchmarks/7.5-gompi-2025a'
+
+class OSUBuildEasyBuild(rfm.CompileOnlyRegressionTest):
+    '''Build OSU Micro-Benchmarks 7.5 with EasyBuild (gompi/2025a)'''
+    descr = 'Build OSU Micro-Benchmarks 7.5 with EasyBuild'
+    valid_systems = ['*']
+    valid_prog_environs = ['EasyBuild-compilation']
+    build_system = 'CustomBuild'
+    sourcesdir = None
+    build_locally = False
+
+    @run_before('compile')
+    def prepare_build(self):
+        self.prebuild_cmds = [
+            'module load env/testing/2025a',
+            'module load tools/EasyBuild/5.4.1',
+        ]
+        self.build_system.commands = [
+            f'eb {EB_CONFIG} --robot --installpath={self.stagedir}/easybuild '
+            f'--buildpath=/tmp/$USER/eb-build --sourcepath={self.stagedir}/easybuild/sources',
+        ]
+
+    @sanity_function
+    def validate_build(self):
+        return sn.assert_found(r'COMPLETED: Installation ended successfully', self.stdout)
+
+
+@rfm.simple_test
+class easybuild_test(osu_base_test):
+    '''Run tests using OSU built with EasyBuild'''
+    descr = 'OSU Performance Test using binaries built with EasyBuild'
+    tags = {'easybuild'}
+    valid_prog_environs = ['EasyBuild-compilation']
+    osu_binaries_dir = ''
+    osu_build = fixture(OSUBuildEasyBuild, scope='environment')
+
+    @run_after('setup')
+    def set_prerun(self):
+        self.prerun_cmds = [
+            'module load env/testing/2025a',
+            f'module use {self.osu_build.stagedir}/easybuild/modules/all',
+            f'module load {EB_MODULE}',
+            'which osu_latency',
+            'taskset -cp $$',
+        ]
