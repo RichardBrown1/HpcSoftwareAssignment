@@ -117,7 +117,6 @@ class local_compilation_test(osu_base_test):
             self.osu_build.stagedir,
             'osu-micro-benchmarks-7.5', 'c', 'mpi', 'pt2pt', 'standard')
 
-
 EB_CONFIG = 'OSU-Micro-Benchmarks-7.5-gompi-2025a.eb'
 EB_MODULE = 'perf/OSU-Micro-Benchmarks/7.5-gompi-2025a'
 
@@ -137,13 +136,20 @@ class OSUBuildEasyBuild(rfm.CompileOnlyRegressionTest):
             'module load tools/EasyBuild/5.4.1',
         ]
         self.build_system.commands = [
-            f'eb {EB_CONFIG} --robot --installpath={self.stagedir}/easybuild '
+            f'eb {EB_CONFIG} --robot --rebuild --installpath={self.stagedir}/easybuild '
             f'--buildpath=/tmp/$USER/eb-build --sourcepath={self.stagedir}/easybuild/sources',
         ]
 
     @sanity_function
     def validate_build(self):
-        return sn.assert_found(r'COMPLETED: Installation ended successfully', self.stdout)
+        bindir = os.path.join(self.stagedir, 'easybuild', 'software',
+                              'OSU-Micro-Benchmarks', '7.5-gompi-2025a',
+                              'libexec', 'osu-micro-benchmarks', 'mpi',
+                              'pt2pt')
+        return sn.all([
+            sn.path_exists(os.path.join(bindir, 'osu_latency')),
+            sn.path_exists(os.path.join(bindir, 'osu_bw')),
+        ])
 
 
 @rfm.simple_test
