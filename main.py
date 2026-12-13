@@ -135,7 +135,6 @@ class OSUBuildEasyBuild(rfm.CompileOnlyRegressionTest):
             'module load env/testing/2025a',
             'module load tools/EasyBuild/5.4.1',
         ]
-        # --rebuild is needed because env/testing/2025a already provides this OSU module
         self.build_system.commands = [
             f'eb {EB_CONFIG} --robot --rebuild --installpath={self.stagedir}/easybuild '
             f'--buildpath=/tmp/$USER/eb-build --sourcepath={self.stagedir}/easybuild/sources',
