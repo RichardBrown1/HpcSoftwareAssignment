@@ -169,6 +169,28 @@ Graphs are produced by \verb|results/plot.py| \cite{claude_bench_chart_2026}
 
 \clearpage
 \section{Conclusion}
+\subsection{Binary Source Comparison}
+\paragraph{}
+There are no meaningful differences between the binary sources. 
+This is to be expected as each binary was either built on or for the cluster's architecture since 
+EasyBuild is just a build orchestrator for the source code, and LMOD sources the binary from EasyBuild.
+
+\subsection{AION}
+\paragraph{}
+It is shown that the memory bandwidth was not affected by passing through the Infinity Fabric, as shown by
+the Same NUMA and Different NUMA results being equal. 
+
+\paragraph{}
+In the white paper \cite{amd2023epyc4} AMD says \textit{for applications that need to squeeze the last one or two
+percent of latency out of memory references, creating an affinity
+between memory ranges and CPU dies (‘Zen 4’ or ‘Zen 4c) can
+improve performance}. So the average latency difference of 3.55\% observed in our testing is more than expected. 
+
+\paragraph{}
+Furthermore the internode bandwidth is higher than the intersocket bandwidth with no difference in latency. 
+
+\subsection{IRIS}
+
 
 \clearpage
 \printbibliography
