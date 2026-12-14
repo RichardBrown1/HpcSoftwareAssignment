@@ -1,3 +1,5 @@
+#Reference: Anthropic 2026, Claude Sonnet 5.5, "Python CSV bar chart to SVG" https://claude.ai/chat/6204afbe-1943-4b87-9b6f-413d57b5eff4
+
 #!/usr/bin/env python3
 """Bar chart of latency / bandwidth from a benchmark CSV, exported to SVG.
 
