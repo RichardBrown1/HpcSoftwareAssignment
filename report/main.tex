@@ -32,43 +32,7 @@ Henceforth any reference to IRIS will be to the "Regular Broadwell" nodes.
 Each Broadwell node contains 2 Intel Xeon E5-2680v4 with 14 cores. 
 \cite{ulhpc_iris_compute}
 
-\subsection{Test Suite}
-The OSU Microbenchmark 7.5 Suite is used.
-\begin{itemize}[noitemsep, topsep=0pt]
-    \item The latency test is performed by using the \verb|osu_latency| binary 
-    \item The bandwidth test is performed by using the \verb|osu_bw| binary 
-\end{itemize}
-
-\subsection{Builds}
-Three different builds of the OSU Microbenchmark suite will be compared within this analysis. 
-\begin{enumerate}[noitemsep, topsep=0pt]
-    \item Using an existing module from the Lmod system on the HPC cluster
-    \item Performing a local compilation
-    \item Using EasyBuild
-\end{enumerate}
-
-\subsection{Test Configurations}
-The reframe test configurations are located in \verb|config.py|. 
 \paragraph{}
-AION has 5 configurations
-\begin{enumerate}[noitemsep, topsep=0pt]
-    \item L3 cache latency test
-    \item Same NUMA node but on different L3 cache test
-    \item Different NUMA node but same physical socket
-    \item Same physical socket but different NUMA Node
-    \item Different compute nodes
-\end{enumerate} 
-
-\paragraph{}
-IRIS has 3 configurations
-\begin{enumerate}[noitemsep, topsep=0pt]
-    \item Same L3 Cache
-    \item Same physical socket but different NUMA Node
-    \item Different compute nodes
-\end{enumerate}
-
-\paragraph{}
-The L3 cache latency test was added to AION and IRIS as tasks on the same L3 Cache are faster than the tasks on different L3 Cache. \\
 IRIS meanwhile has Uniform Access Memory Access, not Non-Uniform Memory Access. 
 As seen in the Broadwell architecture diagram below, all the data that is transferred to and from the memory goes through the ring buffer and through the memory controller. 
 \begin{figure}[htbp]
@@ -93,6 +57,73 @@ NUMA is used to reduce latency by linking the memory and the CPU core closest to
 The tests are implemented using ReFrame. 
 Each test is rerun 5 times, this is to reduce noise and bias.
 The instructions on how to run the test are contained in \verb|README.MD|
+
+\subsection{Test Suite}
+The OSU Microbenchmark 7.5 Suite is used.
+\begin{itemize}[noitemsep, topsep=0pt]
+    \item The latency test is performed by using the \verb|osu_latency| binary with 8KB messages
+    \item The bandwidth test is performed by using the \verb|osu_bw| binary with 1MB messages
+    \item Each test runs 100 warmup and 1000 measured iterations.
+    \item Each test runs on 2 tasks with exculsive node allocation.
+    \item Compared with the assignment specs - the L3 cache latency scenario was added, due to a performance difference with non-L3 cache scenarios.
+\end{itemize}
+
+\subsection{Builds}
+Three different builds of the OSU Microbenchmark suite will be compared within this analysis. 
+\begin{enumerate}[noitemsep, topsep=0pt]
+    \item Using an existing module from the Lmod system on the HPC cluster
+    \item Performing a local compilation, by downloading the tarball online and compiling with Autotools with the \verb|foss/2025a| toolchain.
+    \item Built with EasyBuild
+\end{enumerate}
+
+\subsection{Task Placements}
+The reframe test configurations are located in the ReFrame partitions of \verb|config.py|. \\
+CPU Pinning was used to modify the differences in distance between the two tasks.
+\paragraph{}
+AION has 5 Task Placements
+\begin{table}[htbp]
+  \centering
+  \caption{AION Task Placement}
+  \label{tab:metrics}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{CPU Pin} & \textbf{Task Placement} \\
+    \midrule
+    0,1  & L3 cache latency test \\
+    0,4  & Same NUMA node but on different L3 cache test \\
+    0,16 & Different NUMA node but same physical socket \\
+    0,64 & Different physical socket \\
+    0 on both nodes & Different compute nodes \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+IRIS has 3 Task Placements
+\begin{table}[htbp]
+  \centering
+  \caption{IRIS Task Placement}
+  \label{tab:metrics}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{CPU Pin} & \textbf{Task Placement} \\
+    \midrule
+    0,2  & L3 cache latency test \\
+    0,1 & Different physical socket \\
+    0 on both nodes & Different compute nodes \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{}
+The differences in CPU Pinning for the same Task Placement is due to IRIS using interleaved CPU numbering. \\
+There are no NUMA related tests for IRIS as it is not a NUMA architecture.
+
+\subsection{Validation}
+The output must contain the OSU latency or bandwidth header.
+
+\subsection{Regression}
+Each result is compared with a \verb|system:partition| reference and must land within a 10\% tolerance.
+
 
 \clearpage
 
