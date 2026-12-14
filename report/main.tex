@@ -1,6 +1,7 @@
 \documentclass{article}
 \usepackage{amsmath, amssymb, enumitem}
 \usepackage{graphicx}
+\usepackage{csvsimple, booktabs}
 \usepackage[bottom=2.0cm, right=1.0cm, left=1.0cm, top=1.0cm]{geometry}
 \usepackage[backend=biber, style=ieee]{biblatex}
 \addbibresource{refs.bib}
@@ -61,40 +62,115 @@ AION has 5 configurations
 \paragraph{}
 IRIS has 3 configurations
 \begin{enumerate}[noitemsep, topsep=0pt]
-    \item Same NUMA node
+    \item Same L3 Cache
     \item Same physical socket but different NUMA Node
     \item Different compute nodes
 \end{enumerate}
 
 \paragraph{}
-The L3 cache latency test was added to AION as tasks on the same L3 Cache are faster than the tasks on different L3 Cache. \\
-IRIS does not have this distinction as the Broadwell architecture has a single L3 Cache that is shared among all cores in a ring layout. \cite{intel_xeon_scalable_2022}
+The L3 cache latency test was added to AION and IRIS as tasks on the same L3 Cache are faster than the tasks on different L3 Cache. \\
+IRIS meanwhile has Uniform Access Memory Access, not Non-Uniform Memory Access. 
+As seen in the Broadwell architecture diagram below, all the data that is transferred to and from the memory goes through the ring buffer and through the memory controller. 
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.5\textwidth]{../images/broadwell.png}
+  \caption{Intel® Xeon® Broadwell ring architecture. \cite{intel_xeon_scalable_2022}}
+  \label{fig:aionBandwidth}
+\end{figure}
 
-\paragraph{}
-Unlike AION, IRIS also does not have different NUMA nodes on the same socket. 
-This is because each physical socket in AION is configured to have 4 NUMA domains. 
-\cite{ulhpc_aion_compute}
+This is because each physical socket in AION is configured to have 4 NUMA domains \cite{ulhpc_aion_compute}.
+NUMA is used to reduce latency by linking the memory and the CPU core closest to it \cite{amd2023epyc4}.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.5\textwidth]{../images/epycNuma.png}
+  \caption{NUMA subdomains of EPYC processor \cite{amd2023epyc4}}
+  \label{fig:aionBandwidth}
+\end{figure}
 
+\clearpage
 
 \section{Method}
 The tests are implemented using ReFrame. 
 Each test is rerun 5 times, this is to reduce noise and bias.
 The instructions on how to run the test are contained in \verb|README.MD|
-\cite{claude_bench_chart_2026}
+
+\clearpage
 
 \section{Results}
-\subsection{AION}
 
-\begin{figure}[htbp]
+\subsection{AION}
+\begin{table}[hp]
+    \centering
+    \caption{Results of Tests running on AION}
+    \label{tab:aionTable}
+    \csvautotabular[respect underscore=true]{../results/averagesProcessedAion.csv}
+\end{table}
+
+\begin{figure}[hp]
   \centering
-  \includegraphics[width=0.75\textwidth]{../results/aionBandwidth.pdf}
-  \caption{A vector diagram.}
-  \label{fig:diagram}
+  \includegraphics[width=1\textwidth]{../results/aionBandwidth.pdf}
+  \caption{Bandwidth graph of above table}
+  \label{fig:aionBandwidth}
+\end{figure}
+
+\vspace{-100pt} % Pulls the next figure closer
+
+\begin{figure}[hp]
+  \centering
+  \includegraphics[width=1\textwidth]{../results/aionLatency.pdf}
+  \caption{Latency graph of above table}
+  \label{fig:aionLatency}
 \end{figure}
 
 
+\clearpage
+
+\subsection{IRIS}
+
+\begin{table}[ht]
+    \centering
+    \caption{Results of Tests running on IRIS}
+    \label{tab:irisTable}
+    \csvautotabular[respect underscore=true]{../results/averagesProcessedIris.csv}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=1\textwidth]{../results/irisBandwidth.pdf}
+  \caption{Bandwidth graph of above table}
+  \label{fig:irisBandwidth}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=1\textwidth]{../results/irisLatency.pdf}
+  \caption{Latency graph of above table}
+  \label{fig:irisLatency}
+\end{figure}
+
+\clearpage
+
+\subsection{Comparison IRIS vs AION}
+\begin{table}[htbp]
+    \centering
+    \caption{Comparison of IRIS vs AION in different scenarios}
+    \label{tab:averagesAcrossBuild}
+    \csvautotabular[respect underscore=true]{../results/averagesAcrossBuild.csv}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{../results/comparison.pdf}
+  \caption{Bar graph of above table}
+  \label{fig:diagram}
+\end{figure}
+
+Graphs are produced by \verb|results/plot.py| \cite{claude_bench_chart_2026}
+
+\clearpage
 \section{Conclusion}
 
+\clearpage
 \printbibliography
 
 \end{document}
