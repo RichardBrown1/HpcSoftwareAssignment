@@ -116,8 +116,8 @@ site_configuration = {
         'partitions': [
             #Iris shares L3 cache across all cores in a ring cache
             createIrisPartition(
-            "SameNUMA",
-            "Same Numa Node",
+            "SameL3",
+            "Same L3 Cache",
             [
                 "--nodes 1",
                 "--cpus-per-task 7",

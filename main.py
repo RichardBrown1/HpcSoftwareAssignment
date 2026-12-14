@@ -18,7 +18,7 @@ class osu_base_test(rfm.RunOnlyRegressionTest):
         'aion:DifferentNUMA':   {'latency': (2.79, -0.1, 0.1, 'us'), 'bandwidth': (12525, -0.1, 0.1, 'MB/s')},
         'aion:DifferentSocket': {'latency': (4.28, -0.1, 0.1, 'us'), 'bandwidth': (9877,  -0.1, 0.1, 'MB/s')},
         'aion:DifferentNodes':  {'latency': (4.36, -0.1, 0.1, 'us'), 'bandwidth': (12311, -0.1, 0.1, 'MB/s')},
-        'iris:SameNUMA':        {'latency': (2.67, -0.1, 0.1, 'us'), 'bandwidth': (16540, -0.1, 0.1, 'MB/s')},
+        'iris:SameL3':        {'latency': (2.67, -0.1, 0.1, 'us'), 'bandwidth': (16540, -0.1, 0.1, 'MB/s')},
         'iris:DifferentSocket': {'latency': (4.49, -0.1, 0.1, 'us'), 'bandwidth': (16522, -0.1, 0.1, 'MB/s')},
         'iris:DifferentNode':   {'latency': (3.90, -0.1, 0.1, 'us'), 'bandwidth': (12099, -0.1, 0.1, 'MB/s')},
     }
