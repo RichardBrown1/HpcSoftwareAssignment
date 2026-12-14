@@ -20,22 +20,25 @@
 \paragraph{}
 This performance analysis report mesaures intra-node and inter-node latency and bandwidth 
 of the HPC clusters at the University of Luxembourg.
-This is done through using ReFrame regression tests as a test harness for OSU Micro-Benchmarks
- suite.
+This is done through using ReFrame tests as a benchmark harness for OSU Micro-Benchmarks
+ suite. Additionally a regression test is also included within the ReFrame Tests.
 
 \subsection{Systems}
-The University of Luxembourg has two HPC clusters, named AION and IRIS. \\
-In each node of AION there are 2 AMD Epyc ROME 7H12 64 core processors \cite{ulhpc_aion_compute}. \\
+The University of Luxembourg has two HPC clusters - AION and IRIS. \\
+In each node of AION there are 2 AMD Epyc ROME 7H12 64 core processors \cite{ulhpc_aion_compute} 
+with 256MB of shared L3 Cache \cite{techpowerup_epyc_7h12}. \\
 IRIS meanwhile has a heterogeneous node configuration, we used "Regular Broadwell" nodes 
 for this analysis since it is the most common node on the system. 
 Henceforth any reference to IRIS will be to the "Regular Broadwell" nodes.
-Each Broadwell node contains 2 Intel Xeon E5-2680v4 with 14 cores. 
+Each Broadwell node contains 2 Intel Xeon E5-2680v4 with 14 cores and 35MB of L3 Smart Cache\cite{techpowerup_xeon_e5_2680_v4}. 
 \cite{ulhpc_iris_compute}
+\\
+The Broadwell architecture is older than the EPYC ROME architecture by 3.5 years with the Xeon being released in March 2016 \cite{techpowerup_xeon_e5_2680_v4} and EPYC being released in September 2019 \cite{techpowerup_epyc_7h12}. 
 
 \paragraph{}
-IRIS meanwhile has Uniform Access Memory Access, not Non-Uniform Memory Access. 
-As seen in the Broadwell architecture diagram below, all the data that is transferred to and from the memory goes through the ring bus and through the memory controller. 
-There is also the inter-socket Intel® QuickPath Interconnect (Intel QPI) which connect each ring of the sockets together. \cite{intel_xeon_scalable_2022}
+IRIS has Uniform Memory Access (UMA). 
+As seen in the Broadwell architecture diagram below, all the data that is transferred to and from the memory goes through the bidirectional ring bus and through the memory controller. 
+There is also the inter-socket Intel QuickPath Interconnect (Intel QPI) which connects each ring of the sockets together. \cite{intel_xeon_scalable_2022}
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.5\textwidth]{../images/broadwell.png}
@@ -43,8 +46,12 @@ There is also the inter-socket Intel® QuickPath Interconnect (Intel QPI) which 
   \label{fig:BroadwellArchitecture}
 \end{figure}
 
-This is because each physical socket in AION is configured to have 4 NUMA domains \cite{ulhpc_aion_compute}.
+\clearpage 
+
+\paragraph{}
+Each physical socket in AION is configured to have 4 NUMA domains \cite{ulhpc_aion_compute}. \\
 NUMA is used to reduce latency by linking the memory and the CPU core closest to it \cite{amd2023epyc4}.
+
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.5\textwidth]{../images/epycNuma.png}
@@ -65,7 +72,7 @@ The OSU Microbenchmark 7.5 Suite is used.
     \item The latency test is performed by using the \verb|osu_latency| binary with 8KB messages
     \item The bandwidth test is performed by using the \verb|osu_bw| binary with 1MB messages
     \item Each test runs 100 warmup and 1000 measured iterations.
-    \item Each test runs on 2 tasks with exculsive node allocation.
+    \item Each test runs on 2 tasks with exclusive node allocation.
     \item Compared with the assignment specs - the L3 cache latency scenario was added, due to a performance difference with non-L3 cache scenarios.
 \end{itemize}
 
@@ -205,7 +212,7 @@ Graphs are produced by \verb|results/plot.py| \cite{claude_bench_chart_2026}
 \paragraph{}
 There are no meaningful differences between the binary sources. 
 This is to be expected as each binary was either built on or for the cluster's architecture since 
-EasyBuild is just a build orchestrator for the source code, and LMOD sources the binary from EasyBuild.
+EasyBuild is just a build orchestrator for the source code, and LMOD sources the binary built with EasyBuild.
 
 \subsection{AION}
 \paragraph{}
@@ -232,7 +239,7 @@ IRIS has higher intersocket latency than internode latency.
 
 \subsection{Comparison IRIS vs AION}
 \paragraph{}
-Although Broadwell is 3.5 years older than EPYC, it has the advantage of a much higher intersocket bandwidth. 
+Although Broadwell is 3.5 years older than EPYC ROME, it has the advantage of a much higher intersocket bandwidth. 
 EPYC on the other hand has a much lower L3 cache latency.
 
 \paragraph{}
