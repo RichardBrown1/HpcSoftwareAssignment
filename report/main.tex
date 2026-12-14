@@ -191,7 +191,19 @@ Furthermore the internode bandwidth is higher than the intersocket bandwidth wit
 
 \subsection{IRIS}
 \paragraph{}
+IRIS has the same intersocket and L3 cache bandwidth. 
+This is due to the ring architecture, being the bandwidth limit for both configurations. 
 
+\paragraph{}
+IRIS has higher intersocket latency than internode latency. 
+
+\subsection{Comparison IRIS vs AION}
+\paragraph{}
+Although Broadwell is 3.5 years older than EPYC, it has the advantage of a much higher intersocket bandwidth. 
+EPYC on the other hand has a much lower L3 cache latency.
+
+\paragraph{}
+So therefore depending on the workload, choosing between IRIS and AION may have a significant difference in performance.
 
 \clearpage
 \printbibliography
