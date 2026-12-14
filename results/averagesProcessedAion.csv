@@ -1,0 +1,16 @@
+system,partition,test,avg_latency_us,avg_bandwidth_MBps,latency_samples,bandwidth_samples
+aion,SameL3,easybuild_test,1.0383,15109.3217,6,6
+aion,SameL3,existing_module_test,1.0050,15236.9433,6,6
+aion,SameL3,local_compilation_test,1.0167,14666.0783,6,6
+aion,SameNUMA,easybuild_test,2.6850,12571.7450,6,6
+aion,SameNUMA,existing_module_test,2.7033,12462.3717,6,6
+aion,SameNUMA,local_compilation_test,2.6850,12736.6067,6,6
+aion,DifferentNUMA,easybuild_test,2.7950,12540.7250,6,6
+aion,DifferentNUMA,existing_module_test,2.7717,12548.3117,6,6
+aion,DifferentNUMA,local_compilation_test,2.7983,12486.5717,6,6
+aion,DifferentSocket,easybuild_test,4.2867,9788.9933,6,6
+aion,DifferentSocket,existing_module_test,4.2983,9851.3417,6,6
+aion,DifferentSocket,local_compilation_test,4.2633,9989.5083,6,6
+aion,DifferentNodes,easybuild_test,4.4017,12319.6317,6,6
+aion,DifferentNodes,existing_module_test,4.2700,12315.0133,6,6
+aion,DifferentNodes,local_compilation_test,4.3933,12297.5900,6,6

@@ -1,0 +1,10 @@
+system,partition,test,avg_latency_us,avg_bandwidth_MBps,latency_samples,bandwidth_samples
+iris,SameNUMA,easybuild_test,2.6867,16555.6983,6,6
+iris,SameNUMA,existing_module_test,2.6867,16523.1217,6,6
+iris,SameNUMA,local_compilation_test,2.6350,16540.3783,6,6
+iris,DifferentSocket,easybuild_test,4.4867,16484.5617,6,6
+iris,DifferentSocket,existing_module_test,4.5133,16552.2583,6,6
+iris,DifferentSocket,local_compilation_test,4.4667,16529.6150,6,6
+iris,DifferentNode,easybuild_test,3.8933,12116.9600,6,6
+iris,DifferentNode,existing_module_test,3.9167,12120.0000,6,6
+iris,DifferentNode,local_compilation_test,3.8867,12059.0917,6,6
