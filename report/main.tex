@@ -169,6 +169,41 @@ Graphs are produced by \verb|results/plot.py| \cite{claude_bench_chart_2026}
 
 \clearpage
 \section{Conclusion}
+\subsection{Binary Source Comparison}
+\paragraph{}
+There are no meaningful differences between the binary sources. 
+This is to be expected as each binary was either built on or for the cluster's architecture since 
+EasyBuild is just a build orchestrator for the source code, and LMOD sources the binary from EasyBuild.
+
+\subsection{AION}
+\paragraph{}
+It is shown that the memory bandwidth was not affected by passing through the Infinity Fabric, as shown by
+the Same NUMA and Different NUMA results being equal. 
+
+\paragraph{}
+In the white paper \cite{amd2023epyc4} AMD says \textit{for applications that need to squeeze the last one or two
+percent of latency out of memory references, creating an affinity
+between memory ranges and CPU dies (‘Zen 4’ or ‘Zen 4c) can
+improve performance}. So the average latency difference of 3.55\% observed in our testing is more than expected. 
+
+\paragraph{}
+Furthermore the internode bandwidth is higher than the intersocket bandwidth with no difference in latency. 
+
+\subsection{IRIS}
+\paragraph{}
+IRIS has the same intersocket and L3 cache bandwidth. 
+This is due to the ring architecture, being the bandwidth limit for both configurations. 
+
+\paragraph{}
+IRIS has higher intersocket latency than internode latency. 
+
+\subsection{Comparison IRIS vs AION}
+\paragraph{}
+Although Broadwell is 3.5 years older than EPYC, it has the advantage of a much higher intersocket bandwidth. 
+EPYC on the other hand has a much lower L3 cache latency.
+
+\paragraph{}
+So therefore depending on the workload, choosing between IRIS and AION may have a significant difference in performance.
 
 \clearpage
 \printbibliography
