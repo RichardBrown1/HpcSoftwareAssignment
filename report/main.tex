@@ -1,6 +1,6 @@
 \documentclass{article}
 \usepackage{amsmath, amssymb, enumitem}
-\usepackage{graphicx}
+\usepackage{graphicx, siunitx}
 \usepackage{csvsimple, booktabs}
 \usepackage[bottom=2.0cm, right=1.0cm, left=1.0cm, top=1.0cm]{geometry}
 \usepackage[backend=biber, style=ieee]{biblatex}
@@ -235,6 +235,38 @@ EPYC on the other hand has a much lower L3 cache latency.
 
 \paragraph{}
 So therefore depending on the workload, choosing between IRIS and AION may have a significant difference in performance.
+
+\clearpage 
+
+\section{Regression Finding - iris-104}
+
+During the course of this performance analysis report, 
+we have found an anomaly with \verb|iris-104| which has a higher latency than other Broadwell cores on the IRIS cluster.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Results (latency at 8192\,B, \si{\micro\second})}
+  \label{tab:latency_results}
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Test} & \textbf{iris-104} & \textbf{iris-100} & \textbf{104 vs 100} \\
+    \midrule
+    L3 Cache (CPUs 0,2), \texttt{-x 100 -i 1000} (ReFrame settings) & 6.70 $\cdot$ 6.72 $\cdot$ 6.24 & 2.63 $\cdot$ 2.64 $\cdot$ 2.61 & $\sim$2.5$\times$ slower \\
+    L3 Cache (CPUs 0,2), OSU defaults & 4.72 $\cdot$ 4.19 $\cdot$ 4.34 & 1.80 $\cdot$ 1.80 $\cdot$ 1.80 & $\sim$2.4$\times$ slower \\
+    L3 Cache, other cores (CPUs 2,4), \texttt{-x 100 -i 1000} & 6.75 & -- & still slow \\
+    Cross-socket (CPUs 0,1), \texttt{-x 100 -i 1000} & 9.59 & 4.48 & $\sim$2.1$\times$ slower \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+So far these have been checked:
+\begin{itemize}
+    \item CPU frequency: one idle core (CPU 16) at 1.2 GHz, all others at 3.3 GHz. Not the cause, because CPUs 2 and 4 were slow too.
+    \item Memory: 64350 MB + 64463 MB per NUMA node, the same as a normal Iris node, so no missing memory.
+\end{itemize}
+
+We have not found the cause of the performance anomaly.
+
 
 \clearpage
 \printbibliography
