@@ -75,7 +75,7 @@ As seen in the Broadwell architecture diagram below, all the data that is transf
   \centering
   \includegraphics[width=0.5\textwidth]{../images/broadwell.png}
   \caption{Intel® Xeon® Broadwell ring architecture. \cite{intel_xeon_scalable_2022}}
-  \label{fig:aionBandwidth}
+  \label{fig:BroadwellArchitecture}
 \end{figure}
 
 This is because each physical socket in AION is configured to have 4 NUMA domains \cite{ulhpc_aion_compute}.
@@ -83,8 +83,8 @@ NUMA is used to reduce latency by linking the memory and the CPU core closest to
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.5\textwidth]{../images/epycNuma.png}
-  \caption{NUMA subdomains of EPYC processor \cite{amd2023epyc4}}
-  \label{fig:aionBandwidth}
+  \caption{NUMA subdomains of EPYC ROME processor \cite{amd2023epyc4}}
+  \label{fig:EPYCRomeArchitecture}
 \end{figure}
 
 \clearpage
